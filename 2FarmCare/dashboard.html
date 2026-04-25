@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dashboard — Farm-Care AI</title>
+<link rel="icon" href="logofcare1.jpeg" type="image/jpeg"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#f4f8f0;--bg2:#eaf3e3;--card:rgba(255,255,255,0.90);--card-border:rgba(45,106,45,0.18);--text:#1a3a1a;--text2:#3a5a3a;--muted:#7a9a7a;--primary:#2d6a2d;--gold:#c8920a;--gold-light:#f0b930;--gold-glow:rgba(212,160,23,0.25);--shadow:rgba(45,106,45,0.12);--nav-bg:rgba(244,248,240,0.92);--badge-bg:rgba(45,106,45,0.08);--input-border:rgba(45,106,45,0.25);--transition:0.3s cubic-bezier(.4,0,.2,1);}
+[data-theme="dark"]{--bg:#0a140a;--bg2:#0f1f0f;--card:rgba(15,30,15,0.92);--card-border:rgba(255,215,0,0.15);--text:#e8f5e9;--text2:#a8d5a8;--muted:#6a9a6a;--primary:#4caf50;--gold:#ffd700;--gold-light:#ffe066;--gold-glow:rgba(255,215,0,0.2);--shadow:rgba(0,0,0,0.4);--nav-bg:rgba(10,20,10,0.95);--badge-bg:rgba(255,215,0,0.08);--input-border:rgba(255,215,0,0.2);}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background var(--transition),color var(--transition);overflow-x:hidden;}
+h1,h2,h3,h4{font-family:'Cormorant Garamond','Georgia',serif;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--primary);border-radius:3px;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;height:64px;background:var(--nav-bg);backdrop-filter:blur(18px);border-bottom:1px solid var(--card-border);transition:background var(--transition);}
+.nav-logo{display:flex;align-items:center;gap:0.6rem;text-decoration:none;}
+.nav-logo img{height:38px;width:38px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);box-shadow:0 0 10px var(--gold-glow);}
+.nav-brand{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:700;color:var(--primary);}
+.nav-brand span{color:var(--gold);}
+.nav-right{display:flex;align-items:center;gap:0.6rem;}
+.user-chip{display:flex;align-items:center;gap:0.5rem;background:var(--badge-bg);border:1px solid var(--card-border);border-radius:20px;padding:0.3rem 0.8rem;font-size:0.82rem;color:var(--text2);}
+.user-avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--gold));display:flex;align-items:center;justify-content:center;color:#fff;font-size:0.75rem;font-weight:700;overflow:hidden;}
+.user-avatar img{width:100%;height:100%;object-fit:cover;}
+.lang-wrap{position:relative;}
+.lang-btn{display:flex;align-items:center;gap:0.3rem;background:var(--badge-bg);border:1px solid var(--card-border);border-radius:16px;padding:0.28rem 0.7rem;cursor:pointer;font-size:0.75rem;font-weight:500;color:var(--text2);transition:all 0.2s;}
+.lang-btn:hover{border-color:var(--gold);color:var(--gold);}
+.lang-dropdown{position:absolute;top:42px;right:0;background:var(--card);backdrop-filter:blur(20px);border:1px solid var(--card-border);border-radius:12px;overflow:hidden;min-width:130px;box-shadow:0 12px 40px var(--shadow);display:none;z-index:2000;}
+.lang-dropdown.open{display:block;animation:fadeDown 0.2s ease;}
+.lang-option{padding:0.55rem 1rem;cursor:pointer;font-size:0.82rem;color:var(--text2);transition:background 0.2s;display:flex;align-items:center;gap:0.4rem;}
+.lang-option:hover{background:var(--badge-bg);color:var(--primary);}
+.lang-option.active{color:var(--gold);font-weight:600;}
+.theme-toggle{width:42px;height:24px;background:var(--card);border:1px solid var(--card-border);border-radius:12px;cursor:pointer;position:relative;display:flex;align-items:center;}
+.toggle-knob{position:absolute;left:3px;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--primary));transition:transform 0.3s;display:flex;align-items:center;justify-content:center;font-size:10px;}
+[data-theme="dark"] .toggle-knob{transform:translateX(18px);}
+.signout-btn{background:none;border:1px solid var(--card-border);color:var(--text2);border-radius:16px;padding:0.3rem 0.85rem;font-size:0.78rem;cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+.signout-btn:hover{border-color:#d32f2f;color:#d32f2f;}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+.hamburger span{width:22px;height:2px;background:var(--text);border-radius:2px;}
+.mobile-menu{display:none;position:fixed;top:64px;left:0;right:0;background:var(--nav-bg);backdrop-filter:blur(20px);border-bottom:1px solid var(--card-border);padding:1.25rem 1.5rem;z-index:999;flex-direction:column;gap:0.75rem;}
+.mobile-menu.open{display:flex;}
+.mobile-menu a{color:var(--text2);text-decoration:none;font-size:0.92rem;padding:0.4rem 0;border-bottom:1px solid var(--card-border);}
+
+/* HERO BANNER */
+.dash-hero{margin-top:64px;background:linear-gradient(135deg,#1a4a1a 0%,#2d6a2d 50%,#7a5a00 100%);position:relative;overflow:hidden;padding:2.5rem 2rem;}
+.dash-hero::before{content:'';position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1574943320219-553eb213f72d?w=1200&q=60') center/cover;opacity:0.12;}
+.dash-hero-inner{position:relative;z-index:1;max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.5rem;}
+.dash-greeting{color:#fff;}
+.dash-greeting h1{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:700;line-height:1.2;}
+.dash-greeting h1 span{color:var(--gold-light);font-style:italic;}
+.dash-greeting p{color:rgba(255,255,255,0.7);font-size:0.95rem;margin-top:0.35rem;}
+.dash-stats{display:flex;gap:1rem;flex-wrap:wrap;}
+.dash-stat{background:rgba(255,255,255,0.12);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.18);border-radius:14px;padding:1rem 1.4rem;text-align:center;color:#fff;min-width:90px;}
+.dash-stat-num{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:700;color:var(--gold-light);line-height:1;}
+.dash-stat-label{font-size:0.7rem;color:rgba(255,255,255,0.65);letter-spacing:0.06em;margin-top:0.2rem;}
+
+/* MAIN */
+.main-wrap{max-width:1100px;margin:0 auto;padding:2.5rem 1.5rem;}
+.section-head{margin-bottom:1.75rem;}
+.section-head h2{font-size:1.6rem;font-weight:700;color:var(--text);}
+.section-head p{color:var(--muted);font-size:0.9rem;margin-top:0.3rem;}
+
+/* TOOL CARDS GRID */
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.25rem;margin-bottom:3rem;}
+.tool-card{background:var(--card);border:1px solid var(--card-border);border-radius:20px;padding:1.6rem;backdrop-filter:blur(12px);transition:all 0.3s;cursor:pointer;text-decoration:none;display:block;position:relative;overflow:hidden;}
+.tool-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--primary),var(--gold));opacity:0;transition:opacity 0.3s;}
+.tool-card:hover{transform:translateY(-5px);box-shadow:0 16px 48px var(--shadow);}
+.tool-card:hover::after{opacity:1;}
+.tool-icon-wrap{width:54px;height:54px;border-radius:15px;background:var(--badge-bg);border:1px solid var(--card-border);display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin-bottom:1.1rem;}
+.tool-name{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:700;color:var(--text);margin-bottom:0.4rem;}
+.tool-desc{font-size:0.84rem;color:var(--muted);line-height:1.55;margin-bottom:1rem;}
+.tool-footer{display:flex;align-items:center;justify-content:space-between;}
+.tool-tag{font-size:0.68rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;padding:0.2rem 0.65rem;background:var(--badge-bg);border-radius:10px;color:var(--primary);border:1px solid var(--card-border);}
+.tool-arrow{width:32px;height:32px;border-radius:50%;background:var(--badge-bg);border:1px solid var(--card-border);display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:1rem;transition:all 0.25s;}
+.tool-card:hover .tool-arrow{background:var(--primary);color:#fff;border-color:var(--primary);}
+
+/* TIPS */
+.tips-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;margin-bottom:2rem;}
+.tip-card{background:var(--card);border:1px solid var(--card-border);border-radius:16px;padding:1.2rem;display:flex;gap:0.85rem;align-items:flex-start;backdrop-filter:blur(8px);}
+.tip-icon{font-size:1.4rem;flex-shrink:0;margin-top:2px;}
+.tip-title{font-weight:600;font-size:0.88rem;color:var(--text);margin-bottom:0.3rem;}
+.tip-text{font-size:0.78rem;color:var(--muted);line-height:1.5;}
+
+/* FOOTER */
+footer{text-align:center;padding:1.5rem;border-top:1px solid var(--card-border);color:var(--muted);font-size:0.78rem;}
+
+/* ANIMATIONS */
+@keyframes fadeDown{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.tool-card{animation:fadeUp 0.5s both;}
+
+@media(max-width:768px){.hamburger{display:flex;}.dash-stats{display:none;}.main-wrap{padding:1.5rem 1rem;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="dashboard.html">
+    <img src="logofcare1.jpeg" alt="Farm-Care AI" onerror="this.style.display='none'"/>
+    <div class="nav-brand">Farm-Care <span>AI</span></div>
+  </a>
+  <div class="nav-right">
+    <div class="user-chip">
+      <div class="user-avatar" id="userAvatar">?</div>
+      <span id="userName">Loading...</span>
+    </div>
+    <div class="lang-wrap">
+      <button class="lang-btn" onclick="toggleLang(event)">🌐 <span id="currentLang">EN</span> ▾</button>
+      <div class="lang-dropdown" id="langDropdown">
+        <div class="lang-option active" onclick="setLang('en')">🇬🇧 English</div>
+        <div class="lang-option" onclick="setLang('kn')">🇮🇳 ಕನ್ನಡ</div>
+        <div class="lang-option" onclick="setLang('hi')">🇮🇳 हिंदी</div>
+      </div>
+    </div>
+    <div class="theme-toggle" onclick="toggleTheme()"><div class="toggle-knob" id="themeKnob">☀️</div></div>
+    <button class="signout-btn" onclick="doSignOut()">Sign Out</button>
+    <div class="hamburger" onclick="document.getElementById('mobileMenu').classList.toggle('open')"><span></span><span></span><span></span></div>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="crop-recommend.html">🌾 Crop Recommendation</a>
+  <a href="fertilizer.html">🧪 Fertilizer Recommendation</a>
+  <a href="weather.html">⛅ Weather Advisory</a>
+  <a href="market.html">🏪 Market Prices</a>
+  <a href="irrigation.html">💧 Smart Irrigation</a>
+  <a href="disease.html">🔬 Disease Detection</a>
+  <a href="chatbot.html">💬 Aura-Farm Chat</a>
+  <button onclick="doSignOut()" style="background:none;border:none;color:#d32f2f;cursor:pointer;font-size:0.92rem;text-align:left;padding:0.5rem 0;font-family:'DM Sans',sans-serif;">🚪 Sign Out</button>
+</div>
+
+<div class="dash-hero">
+  <div class="dash-hero-inner">
+    <div class="dash-greeting">
+      <h1 id="greetingText">Good Day, <span id="greetName">Farmer</span> 🌾</h1>
+      <p id="greetSub">What would you like to do today?</p>
+    </div>
+    <div class="dash-stats">
+      <div class="dash-stat"><div class="dash-stat-num">7</div><div class="dash-stat-label">AI TOOLS</div></div>
+      <div class="dash-stat"><div class="dash-stat-num">3</div><div class="dash-stat-label">LANGUAGES</div></div>
+      <div class="dash-stat"><div class="dash-stat-num">Farm</div><div class="dash-stat-label">Care</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="main-wrap">
+  <div class="section-head">
+    <h2 id="toolsHeading">Your AI Farming Tools</h2>
+    <p id="toolsSub">Select a tool to get started with AI-powered insights for your farm.</p>
+  </div>
+
+  <div class="tools-grid">
+    <a href="crop-recommend.html" class="tool-card" style="animation-delay:0.05s">
+      <div class="tool-icon-wrap">🌾</div>
+      <div class="tool-name" data-key="t1n">Crop Recommendation</div>
+      <div class="tool-desc" data-key="t1d">Enter soil nutrients, pH, rainfall & location. Get top 3 best-fit crops with AI confidence scores and detailed explanations.</div>
+      <div class="tool-footer"><span class="tool-tag">AI POWERED</span><div class="tool-arrow">→</div></div>
+    </a>
+    <a href="fertilizer.html" class="tool-card" style="animation-delay:0.1s">
+      <div class="tool-icon-wrap">🧪</div>
+      <div class="tool-name" data-key="t2n">Fertilizer Recommendation</div>
+      <div class="tool-desc" data-key="t2d">Know exactly which fertilizer to use, in what dosage, and when. Protect your soil and maximize yield.</div>
+      <div class="tool-footer"><span class="tool-tag">SMART ANALYSIS</span><div class="tool-arrow">→</div></div>
+    </a>
+    <a href="weather.html" class="tool-card" style="animation-delay:0.15s">
+      <div class="tool-icon-wrap">⛅</div>
+      <div class="tool-name" data-key="t3n">Weather Advisory</div>
+      <div class="tool-desc" data-key="t3d">Live weather data for your location combined with AI advice on what farming activities to do or avoid today.</div>
+      <div class="tool-footer"><span class="tool-tag">LIVE DATA</span><div class="tool-arrow">→</div></div>
+    </a>
+    <a href="market.html" class="tool-card" style="animation-delay:0.2s">
+      <div class="tool-icon-wrap">🏪</div>
+      <div class="tool-name" data-key="t4n">Market Price Tracker</div>
+      <div class="tool-desc" data-key="t4d">Check current mandi prices for your crops before selling. Make informed decisions and get the best value.</div>
+      <div class="tool-footer"><span class="tool-tag">MARKET INTEL</span><div class="tool-arrow">→</div></div>
+    </a>
+    <a href="irrigation.html" class="tool-card" style="animation-delay:0.25s">
+      <div class="tool-icon-wrap">💧</div>
+      <div class="tool-name" data-key="t5n">Smart Irrigation Advisor</div>
+      <div class="tool-desc" data-key="t5d">Personalized watering schedule based on your crop type, soil moisture, and real-time weather data.</div>
+      <div class="tool-footer"><span class="tool-tag">WATER SMART</span><div class="tool-arrow">→</div></div>
+    </a>
+    <a href="disease.html" class="tool-card" style="animation-delay:0.3s">
+      <div class="tool-icon-wrap">🔬</div>
+      <div class="tool-name" data-key="t6n">Crop Disease Detection</div>
+      <div class="tool-desc" data-key="t6d">Upload a photo of your crop leaf. AI instantly identifies disease or pest with treatment and prevention guidance.</div>
+      <div class="tool-footer"><span class="tool-tag">VISION AI</span><div class="tool-arrow">→</div></div>
+    </a>
+    <a href="chatbot.html" class="tool-card" style="animation-delay:0.35s">
+      <div class="tool-icon-wrap">💬</div>
+      <div class="tool-name" data-key="t7n">Aura-Farm AI Chatbot</div>
+      <div class="tool-desc" data-key="t7d">Ask anything in English, Kannada, or Hindi. Voice input & output supported. Your personal farming assistant.</div>
+      <div class="tool-footer"><span class="tool-tag">MULTILINGUAL</span><div class="tool-arrow">→</div></div>
+    </a>
+  </div>
+
+  <div class="section-head">
+    <h2 id="tipsHeading">Quick Farming Tips</h2>
+  </div>
+  <div class="tips-grid">
+    <div class="tip-card"><div class="tip-icon">🌱</div><div><div class="tip-title" data-key="tip1t">Soil Testing First</div><div class="tip-text" data-key="tip1d">Always test your soil's N, P, K and pH before selecting crops for the season.</div></div></div>
+    <div class="tip-card"><div class="tip-icon">💧</div><div><div class="tip-title" data-key="tip2t">Save Water</div><div class="tip-text" data-key="tip2d">Water in early morning or evening to reduce evaporation and improve absorption.</div></div></div>
+    <div class="tip-card"><div class="tip-icon">🌤️</div><div><div class="tip-title" data-key="tip3t">Check Weather Daily</div><div class="tip-text" data-key="tip3d">Unexpected rain or heat can affect spraying schedules and harvest timing.</div></div></div>
+    <div class="tip-card"><div class="tip-icon">📊</div><div><div class="tip-title" data-key="tip4t">Track Market Prices</div><div class="tip-text" data-key="tip4d">Monitor mandi prices weekly to decide the best time to sell your harvest.</div></div></div>
+  </div>
+</div>
+
+<footer> Farm-Care AI — Built for India's Farmers 🌾</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+const app = initializeApp({
+  apiKey:"AIzaSyBSp8Tu3XBfs4rdb0J-34vkPoZYfu55lVM",
+  authDomain:"farm-care-ai-a394f.firebaseapp.com",
+  projectId:"farm-care-ai-a394f",
+  storageBucket:"farm-care-ai-a394f.firebasestorage.app",
+  messagingSenderId:"199628019917",
+  appId:"1:199628019917:web:5040766f4ac03b2baef184"
+});
+const auth = getAuth(app);
+
+onAuthStateChanged(auth, user => {
+  if (!user) { window.location.href = 'auth.html'; return; }
+  window._user = user;
+  const name = user.displayName || user.email.split('@')[0];
+  document.getElementById('greetName').textContent = name;
+  document.getElementById('userName').textContent = name;
+  const av = document.getElementById('userAvatar');
+  if (user.photoURL) { av.innerHTML = `<img src="${user.photoURL}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`; }
+  else { av.textContent = name[0].toUpperCase(); }
+  // greeting by time
+  const h = new Date().getHours();
+  const greet = h < 12 ? 'Good Morning' : h < 17 ? 'Good Afternoon' : 'Good Evening';
+  document.getElementById('greetingText').innerHTML = `${greet}, <span id="greetName" style="color:var(--gold-light);font-style:italic;">${name}</span> 🌾`;
+  saveUser(user);
+});
+
+async function saveUser(user) {
+  try {
+    await fetch('https://tgappppkhmkrwvpnlnrb.supabase.co/rest/v1/users', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRnYXBwcHBraG1rcnd2cG5sbnJiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwMTA3NzUsImV4cCI6MjA5MjU4Njc3NX0.UR3f5HuTv8OHZj25YvyuU5xQbinSF5zyEQwADuddq-E','Authorization':'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRnYXBwcHBraG1rcnd2cG5sbnJiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwMTA3NzUsImV4cCI6MjA5MjU4Njc3NX0.UR3f5HuTv8OHZj25YvyuU5xQbinSF5zyEQwADuddq-E','Prefer':'resolution=ignore-duplicates'},
+      body:JSON.stringify({firebase_uid:user.uid,email:user.email,name:user.displayName||user.email.split('@')[0]})
+    });
+  } catch(e){}
+}
+
+window.doSignOut = async () => { await signOut(auth); window.location.href='index.html'; };
+</script>
+
+<script>
+const T = {
+  en:{greeting:'Good Day',greetSub:'What would you like to do today?',toolsHeading:'Your AI Farming Tools',toolsSub:'Select a tool to get started with AI-powered insights for your farm.',tipsHeading:'Quick Farming Tips',t1n:'Crop Recommendation',t1d:'Enter soil nutrients, pH, rainfall & location. Get top 3 best-fit crops with AI confidence scores and detailed explanations.',t2n:'Fertilizer Recommendation',t2d:'Know exactly which fertilizer to use, in what dosage, and when. Protect your soil and maximize yield.',t3n:'Weather Advisory',t3d:'Live weather data for your location combined with AI advice on what farming activities to do or avoid today.',t4n:'Market Price Tracker',t4d:'Check current mandi prices for your crops before selling. Make informed decisions and get the best value.',t5n:'Smart Irrigation Advisor',t5d:'Personalized watering schedule based on your crop type, soil moisture, and real-time weather data.',t6n:'Crop Disease Detection',t6d:'Upload a photo of your crop leaf. AI instantly identifies disease or pest with treatment and prevention guidance.',t7n:'Aura-Farm AI Chatbot',t7d:'Ask anything in English, Kannada, or Hindi. Voice input & output supported. Your personal farming assistant.',tip1t:'Soil Testing First',tip1d:"Always test your soil's N, P, K and pH before selecting crops for the season.",tip2t:'Save Water',tip2d:'Water in early morning or evening to reduce evaporation and improve absorption.',tip3t:'Check Weather Daily',tip3d:'Unexpected rain or heat can affect spraying schedules and harvest timing.',tip4t:'Track Market Prices',tip4d:'Monitor mandi prices weekly to decide the best time to sell your harvest.'},
+  kn:{greeting:'ನಮಸ್ಕಾರ',greetSub:'ಇಂದು ನೀವು ಏನು ಮಾಡಲು ಬಯಸುತ್ತೀರಿ?',toolsHeading:'ನಿಮ್ಮ AI ಕೃಷಿ ಉಪಕರಣಗಳು',toolsSub:'ನಿಮ್ಮ ಜಮೀನಿಗೆ AI ಸಲಹೆ ಪಡೆಯಲು ಉಪಕರಣ ಆಯ್ಕೆ ಮಾಡಿ.',tipsHeading:'ತ್ವರಿತ ಕೃಷಿ ಸಲಹೆಗಳು',t1n:'ಬೆಳೆ ಶಿಫಾರಸು',t1d:'ಮಣ್ಣಿನ N, P, K, pH ನಮೂದಿಸಿ. ಉತ್ತಮ 3 ಬೆಳೆಗಳ AI ಸಲಹೆ ಪಡೆಯಿರಿ.',t2n:'ಗೊಬ್ಬರ ಶಿಫಾರಸು',t2d:'ಯಾವ ಗೊಬ್ಬರ ಎಷ್ಟು ಬಳಸಬೇಕು ಎಂದು ನಿಖರವಾಗಿ ತಿಳಿಯಿರಿ.',t3n:'ಹವಾಮಾನ ಸಲಹೆ',t3d:'ನಿಮ್ಮ ಸ್ಥಳಕ್ಕೆ ಲೈವ್ ಹವಾಮಾನ ಡೇಟಾ ಮತ್ತು AI ಕೃಷಿ ಸಲಹೆ.',t4n:'ಮಾರುಕಟ್ಟೆ ಬೆಲೆ ಟ್ರ್ಯಾಕರ್',t4d:'ಮಾರಾಟ ಮಾಡುವ ಮೊದಲು ಮಂಡಿ ಬೆಲೆ ಪರಿಶೀಲಿಸಿ.',t5n:'ಸ್ಮಾರ್ಟ್ ನೀರಾವರಿ',t5d:'ಬೆಳೆ ಮತ್ತು ಹವಾಮಾನ ಆಧಾರದ ನೀರಾವರಿ ವೇಳಾಪಟ್ಟಿ.',t6n:'ಬೆಳೆ ರೋಗ ಪತ್ತೆ',t6d:'ಎಲೆ ಫೋಟೋ ಅಪ್ಲೋಡ್ ಮಾಡಿ. AI ತಕ್ಷಣ ರೋಗ ಪತ್ತೆ ಮಾಡುತ್ತದೆ.',t7n:'Aura-Farm AI ಚಾಟ್‌ಬಾಟ್',t7d:'ಕನ್ನಡ, English ಅಥವಾ Hindi ನಲ್ಲಿ ಯಾವುದೇ ಪ್ರಶ್ನೆ ಕೇಳಿ.',tip1t:'ಮಣ್ಣು ಪರೀಕ್ಷೆ ಮೊದಲು',tip1d:'ಬೆಳೆ ಆಯ್ಕೆ ಮಾಡುವ ಮೊದಲು ಮಣ್ಣಿನ N, P, K ಮತ್ತು pH ಪರೀಕ್ಷಿಸಿ.',tip2t:'ನೀರು ಉಳಿಸಿ',tip2d:'ಬೆಳಿಗ್ಗೆ ಅಥವಾ ಸಂಜೆ ನೀರು ಹಾಕಿ. ಆವಿಯಾಗುವುದು ಕಡಿಮೆ ಆಗುತ್ತದೆ.',tip3t:'ಪ್ರತಿದಿನ ಹವಾಮಾನ ಪರಿಶೀಲಿಸಿ',tip3d:'ಅನಿರೀಕ್ಷಿತ ಮಳೆ ಅಥವಾ ಶಾಖ ಕಾರ್ಯಕ್ರಮಗಳ ಮೇಲೆ ಪರಿಣಾಮ ಬೀರಬಹುದು.',tip4t:'ಮಾರುಕಟ್ಟೆ ಬೆಲೆ ಟ್ರ್ಯಾಕ್ ಮಾಡಿ',tip4d:'ಮಾರಾಟ ಮಾಡಲು ಸರಿಯಾದ ಸಮಯ ನಿರ್ಧರಿಸಲು ಮಂಡಿ ಬೆಲೆ ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಿ.'},
+  hi:{greeting:'नमस्ते',greetSub:'आज आप क्या करना चाहेंगे?',toolsHeading:'आपके AI कृषि उपकरण',toolsSub:'अपने खेत के लिए AI सलाह पाने हेतु कोई उपकरण चुनें।',tipsHeading:'त्वरित कृषि सुझाव',t1n:'फसल सिफारिश',t1d:'मिट्टी के N, P, K, pH दर्ज करें। शीर्ष 3 फसलों की AI सलाह पाएं।',t2n:'उर्वरक सिफारिश',t2d:'कौन सा उर्वरक, कितनी मात्रा में, कब उपयोग करें — सटीक जानकारी।',t3n:'मौसम सलाह',t3d:'आपके स्थान के लिए लाइव मौसम डेटा और AI खेती सलाह।',t4n:'बाजार भाव ट्रैकर',t4d:'बेचने से पहले मंडी भाव जांचें। सही समय पर सही फैसला।',t5n:'स्मार्ट सिंचाई सलाह',t5d:'फसल और मौसम के आधार पर व्यक्तिगत सिंचाई कार्यक्रम।',t6n:'फसल रोग पहचान',t6d:'पत्ती की फोटो अपलोड करें। AI तुरंत रोग पहचानता है।',t7n:'Aura-Farm AI चैटबॉट',t7d:'हिंदी, English या Kannada में कुछ भी पूछें। वॉइस सपोर्ट।',tip1t:'पहले मिट्टी जांचें',tip1d:'फसल चुनने से पहले मिट्टी का N, P, K और pH जांचें।',tip2t:'पानी बचाएं',tip2d:'सुबह जल्दी या शाम को पानी दें। वाष्पीकरण कम होता है।',tip3t:'रोज मौसम जांचें',tip3d:'अचानक बारिश या गर्मी छिड़काव और कटाई को प्रभावित कर सकती है।',tip4t:'बाजार भाव ट्रैक करें',tip4d:'सबसे अच्छे समय पर फसल बेचने के लिए मंडी भाव देखते रहें.'}
+};
+
+let lang = localStorage.getItem('fcLang') || 'en';
+function applyLang(l) {
+  lang = l; localStorage.setItem('fcLang', l);
+  document.getElementById('currentLang').textContent = l.toUpperCase();
+  document.querySelectorAll('.lang-option').forEach((o,i) => o.classList.toggle('active', ['en','kn','hi'][i]===l));
+  document.getElementById('langDropdown').classList.remove('open');
+  const t = T[l];
+  document.getElementById('greetSub').textContent = t.greetSub;
+  document.getElementById('toolsHeading').textContent = t.toolsHeading;
+  document.getElementById('toolsSub').textContent = t.toolsSub;
+  document.getElementById('tipsHeading').textContent = t.tipsHeading;
+  document.querySelectorAll('[data-key]').forEach(el => { if(t[el.dataset.key]) el.textContent = t[el.dataset.key]; });
+}
+function setLang(l){ applyLang(l); }
+function toggleLang(e){ e.stopPropagation(); document.getElementById('langDropdown').classList.toggle('open'); }
+document.addEventListener('click', () => document.getElementById('langDropdown').classList.remove('open'));
+function toggleTheme(){
+  const isDark = document.documentElement.getAttribute('data-theme')==='dark';
+  document.documentElement.setAttribute('data-theme', isDark?'light':'dark');
+  document.getElementById('themeKnob').textContent = isDark?'☀️':'🌙';
+  localStorage.setItem('fcTheme', isDark?'light':'dark');
+}
+(function(){
+  const s=localStorage.getItem('fcTheme')||'light';
+  document.documentElement.setAttribute('data-theme',s);
+  document.getElementById('themeKnob').textContent=s==='dark'?'🌙':'☀️';
+  applyLang(lang);
+})();
+</script>
+</body>
+</html>

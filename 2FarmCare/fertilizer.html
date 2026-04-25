@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Fertilizer Recommendation — Farm-Care AI</title>
+<link rel="icon" href="logofcare1.jpeg" type="image/jpeg"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#f4f8f0;--bg2:#eaf3e3;--card:rgba(255,255,255,0.92);--card-border:rgba(45,106,45,0.18);--text:#1a3a1a;--text2:#3a5a3a;--muted:#7a9a7a;--primary:#2d6a2d;--gold:#c8920a;--gold-light:#f0b930;--shadow:rgba(45,106,45,0.12);--nav-bg:rgba(244,248,240,0.92);--badge-bg:rgba(45,106,45,0.08);--input-bg:#fff;--input-border:rgba(45,106,45,0.25);--transition:0.3s cubic-bezier(.4,0,.2,1);}
+[data-theme="dark"]{--bg:#0a140a;--bg2:#0f1f0f;--card:rgba(15,30,15,0.92);--card-border:rgba(255,215,0,0.15);--text:#e8f5e9;--text2:#a8d5a8;--muted:#6a9a6a;--primary:#4caf50;--gold:#ffd700;--gold-light:#ffe066;--shadow:rgba(0,0,0,0.4);--nav-bg:rgba(10,20,10,0.95);--badge-bg:rgba(255,215,0,0.08);--input-bg:rgba(20,40,20,0.9);--input-border:rgba(255,215,0,0.2);}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background var(--transition),color var(--transition);}
+h1,h2,h3{font-family:'Cormorant Garamond',serif;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-thumb{background:var(--primary);border-radius:3px;}
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;height:64px;background:var(--nav-bg);backdrop-filter:blur(18px);border-bottom:1px solid var(--card-border);}
+.nav-logo{display:flex;align-items:center;gap:0.6rem;text-decoration:none;}
+.nav-logo img{height:36px;width:36px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);}
+.nav-brand{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:700;color:var(--primary);}
+.nav-brand span{color:var(--gold);}
+.nav-right{display:flex;align-items:center;gap:0.6rem;}
+.back-btn{display:flex;align-items:center;gap:0.4rem;color:var(--text2);text-decoration:none;font-size:0.82rem;padding:0.3rem 0.85rem;border:1px solid var(--card-border);border-radius:16px;transition:all 0.2s;}
+.back-btn:hover{border-color:var(--primary);color:var(--primary);}
+.lang-wrap{position:relative;}
+.lang-btn{display:flex;align-items:center;gap:0.3rem;background:var(--badge-bg);border:1px solid var(--card-border);border-radius:16px;padding:0.28rem 0.7rem;cursor:pointer;font-size:0.75rem;color:var(--text2);font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.lang-btn:hover{border-color:var(--gold);color:var(--gold);}
+.lang-dropdown{position:absolute;top:42px;right:0;background:var(--card);backdrop-filter:blur(20px);border:1px solid var(--card-border);border-radius:12px;overflow:hidden;min-width:130px;box-shadow:0 12px 40px var(--shadow);display:none;z-index:2000;}
+.lang-dropdown.open{display:block;}
+.lang-option{padding:0.55rem 1rem;cursor:pointer;font-size:0.82rem;color:var(--text2);transition:background 0.2s;display:flex;align-items:center;gap:0.4rem;}
+.lang-option:hover{background:var(--badge-bg);color:var(--primary);}
+.lang-option.active{color:var(--gold);font-weight:600;}
+.theme-toggle{width:42px;height:24px;background:var(--card);border:1px solid var(--card-border);border-radius:12px;cursor:pointer;position:relative;display:flex;align-items:center;}
+.toggle-knob{position:absolute;left:3px;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--primary));transition:transform 0.3s;display:flex;align-items:center;justify-content:center;font-size:10px;}
+[data-theme="dark"] .toggle-knob{transform:translateX(18px);}
+.signout-btn{background:none;border:1px solid var(--card-border);color:var(--text2);border-radius:16px;padding:0.3rem 0.85rem;font-size:0.78rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.signout-btn:hover{border-color:#d32f2f;color:#d32f2f;}
+.page-wrap{padding-top:84px;padding-bottom:3rem;max-width:900px;margin:0 auto;padding-left:1.5rem;padding-right:1.5rem;}
+.page-header{display:flex;align-items:center;gap:1rem;margin-bottom:0.5rem;}
+.page-header-icon{font-size:2.2rem;}
+.page-title{font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:700;color:var(--text);}
+.page-title em{color:var(--primary);font-style:italic;}
+.page-sub{color:var(--muted);font-size:0.9rem;margin-bottom:2rem;}
+.form-card{background:var(--card);border:1px solid var(--card-border);border-radius:20px;padding:1.75rem;backdrop-filter:blur(12px);margin-bottom:1.5rem;}
+.form-section-title{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:1.2rem;}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1rem;}
+.form-group{display:flex;flex-direction:column;gap:0.3rem;}
+.form-label{font-size:0.76rem;font-weight:600;color:var(--text2);letter-spacing:0.03em;}
+.form-input,.form-select{width:100%;padding:0.65rem 0.9rem;background:var(--input-bg);border:1.5px solid var(--input-border);border-radius:10px;color:var(--text);font-size:0.88rem;font-family:'DM Sans',sans-serif;transition:border-color 0.25s;outline:none;}
+.form-input:focus,.form-select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(45,106,45,0.1);}
+.form-input::placeholder{color:var(--muted);}
+.form-select{appearance:none;cursor:pointer;}
+.btn-row{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.25rem;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;padding:0.7rem 1.5rem;border:none;border-radius:50px;font-size:0.9rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.3s;}
+.btn-primary{background:linear-gradient(135deg,var(--primary),#1a5a1a);color:#fff;box-shadow:0 4px 16px var(--shadow);}
+.btn-primary:hover:not(:disabled){transform:translateY(-2px);}
+.btn:disabled{opacity:0.6;cursor:not-allowed;}
+.spinner-inline{width:16px;height:16px;border:2px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;display:none;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.results-wrap{display:none;}
+.results-wrap.show{display:block;animation:fadeUp 0.4s ease;}
+.result-actions{display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1.5rem;}
+.btn-action{display:inline-flex;align-items:center;gap:0.4rem;padding:0.5rem 1.1rem;border-radius:50px;font-size:0.82rem;font-weight:600;cursor:pointer;border:1px solid var(--card-border);background:var(--badge-bg);color:var(--text2);font-family:'DM Sans',sans-serif;transition:all 0.25s;}
+.btn-action:hover{border-color:var(--primary);color:var(--primary);}
+.btn-action.speaking{background:var(--gold);color:#fff;border-color:var(--gold);}
+.fert-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.25rem;}
+.fert-card{background:var(--card);border:1px solid var(--card-border);border-radius:18px;padding:1.5rem;}
+.fert-icon{font-size:2rem;margin-bottom:0.75rem;}
+.fert-name{font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-weight:700;color:var(--text);margin-bottom:0.3rem;}
+.fert-type{font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--gold);margin-bottom:0.6rem;}
+.fert-dosage{display:flex;align-items:center;gap:0.5rem;background:var(--badge-bg);border-radius:10px;padding:0.5rem 0.85rem;margin:0.6rem 0;font-size:0.85rem;color:var(--text2);font-weight:600;}
+.fert-desc{font-size:0.82rem;color:var(--muted);line-height:1.55;}
+.fert-when{font-size:0.78rem;color:var(--primary);font-weight:600;margin-top:0.5rem;}
+.advice-box{background:var(--card);border:1px solid var(--card-border);border-radius:18px;padding:1.5rem;margin-top:1.5rem;border-left:4px solid var(--gold);}
+.advice-title{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:0.75rem;}
+.advice-text{font-size:0.88rem;color:var(--text2);line-height:1.7;white-space:pre-wrap;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+.toast{position:fixed;bottom:2rem;right:2rem;z-index:9999;padding:0.85rem 1.4rem;border-radius:14px;font-size:0.88rem;font-weight:500;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,0.25);transform:translateY(20px);opacity:0;transition:all 0.35s;pointer-events:none;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{background:linear-gradient(135deg,#2e7d32,#1b5e20);}
+.toast.error{background:linear-gradient(135deg,#c62828,#b71c1c);}
+.toast.info{background:linear-gradient(135deg,#1565c0,#0d47a1);}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr 1fr;}.fert-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="dashboard.html"><img src="logofcare1.jpeg" alt="" onerror="this.style.display='none'"/><div class="nav-brand">Farm-Care <span>AI</span></div></a>
+  <div class="nav-right">
+    <a class="back-btn" id="backBtn" href="dashboard.html">&#8592; Back</a>
+    <div class="lang-wrap">
+      <button class="lang-btn" onclick="toggleLang(event)">&#127760; <span id="currentLang">EN</span> &#9660;</button>
+      <div class="lang-dropdown" id="langDropdown">
+        <div class="lang-option active" onclick="setLang('en')">&#127468;&#127463; English</div>
+        <div class="lang-option" onclick="setLang('kn')">&#127470;&#127475; &#3221;&#3240;&#3277;&#3240;&#3233;</div>
+        <div class="lang-option" onclick="setLang('hi')">&#127470;&#127475; &#2361;&#2367;&#2306;&#2342;&#2368;</div>
+      </div>
+    </div>
+    <div class="theme-toggle" onclick="toggleTheme()"><div class="toggle-knob" id="themeKnob">&#9728;&#65039;</div></div>
+    <button class="signout-btn" onclick="doSignOut()"><span id="soBtn">Sign Out</span></button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-header"><div class="page-header-icon">&#129514;</div><h1 class="page-title" id="pgTitle">Fertilizer <em>Recommendation</em></h1></div>
+  <p class="page-sub" id="pgSub">Get AI-powered fertilizer advice based on your crop and soil data</p>
+
+  <div class="form-card">
+    <div class="form-section-title" id="frmTitle">&#128203; Crop &amp; Soil Details</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label" id="lCrop">Crop Name</label>
+        <select class="form-select" id="cropName">
+          <option value="" id="cropOpt">Select Crop</option>
+          <option>Rice</option><option>Wheat</option><option>Maize</option><option>Cotton</option>
+          <option>Sugarcane</option><option>Soybean</option><option>Groundnut</option><option>Tomato</option>
+          <option>Potato</option><option>Onion</option><option>Banana</option><option>Mango</option>
+          <option>Lentil</option><option>Mustard</option><option>Sunflower</option><option>Jowar</option>
+          <option>Bajra</option><option>Chickpea</option><option>Turmeric</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label" id="lN">Nitrogen (N) kg/ha</label><input class="form-input" type="number" id="nitrogen" placeholder="e.g. 90" min="0" max="300"/></div>
+      <div class="form-group"><label class="form-label" id="lP">Phosphorus (P) kg/ha</label><input class="form-input" type="number" id="phosphorus" placeholder="e.g. 42" min="0" max="300"/></div>
+      <div class="form-group"><label class="form-label" id="lK">Potassium (K) kg/ha</label><input class="form-input" type="number" id="potassium" placeholder="e.g. 43" min="0" max="300"/></div>
+      <div class="form-group"><label class="form-label" id="lPH">Soil pH</label><input class="form-input" type="number" id="ph" placeholder="e.g. 6.5" min="0" max="14" step="0.1"/></div>
+      <div class="form-group">
+        <label class="form-label" id="lSoil">Soil Type</label>
+        <select class="form-select" id="soilType">
+          <option value="" id="soilOpt">Select Soil Type</option>
+          <option>Sandy</option><option>Clay</option><option>Loamy</option><option>Silty</option>
+          <option>Red Soil</option><option>Black Cotton Soil</option><option>Alluvial</option><option>Laterite</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" id="lStage">Growth Stage</label>
+        <select class="form-select" id="growthStage">
+          <option id="gs1">Sowing / Planting</option>
+          <option id="gs2">Seedling (0-30 days)</option>
+          <option id="gs3">Vegetative (30-60 days)</option>
+          <option id="gs4">Flowering</option>
+          <option id="gs5">Fruiting / Grain Fill</option>
+          <option id="gs6">Pre-Harvest</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="getFertilizerAdvice()" id="mainBtn">
+        <div class="spinner-inline" id="btnSpinner"></div>
+        <span id="btnLabel">&#129302; Get Fertilizer Advice</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="results-wrap" id="resultsWrap">
+    <div class="result-actions">
+      <button class="btn-action" id="voiceBtn" onclick="toggleVoice()">&#128266; <span id="vBtnTxt">Voice Output</span></button>
+      <button class="btn-action" id="dlBtn" onclick="downloadPDF()">&#128196; <span id="dlBtnTxt">Download PDF</span></button>
+    </div>
+    <div class="fert-grid" id="fertGrid"></div>
+    <div class="advice-box" id="adviceBox" style="display:none;">
+      <div class="advice-title" id="scheduleTitle">&#9888;&#65039; Application Schedule &amp; Warnings</div>
+      <div class="advice-text" id="adviceText"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+const app = initializeApp({apiKey:"AIzaSyBSp8Tu3XBfs4rdb0J-34vkPoZYfu55lVM",authDomain:"farm-care-ai-a394f.firebaseapp.com",projectId:"farm-care-ai-a394f",storageBucket:"farm-care-ai-a394f.firebasestorage.app",messagingSenderId:"199628019917",appId:"1:199628019917:web:5040766f4ac03b2baef184"});
+const auth = getAuth(app);
+onAuthStateChanged(auth, function(u){ if(!u){window.location.href='auth.html';return;} window._uid=u.uid; });
+window.doSignOut = async function(){ await signOut(auth); window.location.href='index.html'; };
+</script>
+
+<script>
+// ── CONSTANTS ─────────────────────────────────────────────────────────────
+var GROQ_KEY   = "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";
+var GROQ_URL   = "https://api.groq.com/openai/v1/chat/completions";
+var GROQ_MODEL = "llama-3.3-70b-versatile";
+var SUPA_URL   = "https://tgappppkhmkrwvpnlnrb.supabase.co";
+var SUPA_KEY   = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRnYXBwcHBraG1rcnd2cG5sbnJiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwMTA3NzUsImV4cCI6MjA5MjU4Njc3NX0.UR3f5HuTv8OHZj25YvyuU5xQbinSF5zyEQwADuddq-E";
+
+var lastResult = '';
+var isSpeaking = false;
+
+// ── TRANSLATIONS ──────────────────────────────────────────────────────────
+var FL = {
+  en:{
+    back:'← Back', so:'Sign Out',
+    pgTitle:'Fertilizer <em>Recommendation</em>',
+    pgSub:'Get AI-powered fertilizer advice based on your crop and soil data',
+    frmTitle:'📋 Crop & Soil Details',
+    lCrop:'Crop Name', cropOpt:'Select Crop',
+    lN:'Nitrogen (N) kg/ha', lP:'Phosphorus (P) kg/ha', lK:'Potassium (K) kg/ha',
+    lPH:'Soil pH', lSoil:'Soil Type', soilOpt:'Select Soil Type', lStage:'Growth Stage',
+    gs1:'Sowing / Planting', gs2:'Seedling (0-30 days)', gs3:'Vegetative (30-60 days)',
+    gs4:'Flowering', gs5:'Fruiting / Grain Fill', gs6:'Pre-Harvest',
+    mainBtn:'🤖 Get Fertilizer Advice', analyzing:'Analyzing...',
+    vBtn:'🔊 Voice Output', stopV:'⏹ Stop Voice', dlBtn:'📄 Download PDF',
+    scheduleTitle:'⚠️ Application Schedule & Warnings',
+    langNote:'Respond in English.'
+  },
+  kn:{
+    back:'← ಹಿಂದೆ', so:'ಸೈನ್ ಔಟ್',
+    pgTitle:'ಗೊಬ್ಬರ <em>ಶಿಫಾರಸು</em>',
+    pgSub:'ನಿಮ್ಮ ಬೆಳೆ ಮತ್ತು ಮಣ್ಣಿನ ಆಧಾರದ ಮೇಲೆ AI ಗೊಬ್ಬರ ಸಲಹೆ ಪಡೆಯಿರಿ',
+    frmTitle:'📋 ಬೆಳೆ ಮತ್ತು ಮಣ್ಣಿನ ವಿವರ',
+    lCrop:'ಬೆಳೆ ಹೆಸರು', cropOpt:'ಬೆಳೆ ಆಯ್ಕೆ ಮಾಡಿ',
+    lN:'ಸಾರಜನಕ (N) ಕೆಜಿ/ಹೆ', lP:'ರಂಜಕ (P) ಕೆಜಿ/ಹೆ', lK:'ಪೊಟ್ಯಾಶ್ (K) ಕೆಜಿ/ಹೆ',
+    lPH:'ಮಣ್ಣಿನ pH', lSoil:'ಮಣ್ಣಿನ ಪ್ರಕಾರ', soilOpt:'ಮಣ್ಣಿನ ಪ್ರಕಾರ ಆಯ್ಕೆ ಮಾಡಿ', lStage:'ಬೆಳವಣಿಗೆ ಹಂತ',
+    gs1:'ಬಿತ್ತನೆ / ನಾಟಿ', gs2:'ಮೊಳಕೆ (0-30 ದಿನ)', gs3:'ವಾನಸ್ಪತ್ಯ ಬೆಳವಣಿಗೆ (30-60 ದಿನ)',
+    gs4:'ಹೂ ಬಿಡುವ ಸಮಯ', gs5:'ಕಾಯಿ / ಧಾನ್ಯ ತುಂಬುವ ಸಮಯ', gs6:'ಕೊಯ್ಲಿಗೆ ಮೊದಲು',
+    mainBtn:'🤖 ಗೊಬ್ಬರ ಸಲಹೆ ಪಡೆಯಿರಿ', analyzing:'ವಿಶ್ಲೇಷಿಸಲಾಗುತ್ತಿದೆ...',
+    vBtn:'🔊 ಧ್ವನಿ ಔಟ್‌ಪುಟ್', stopV:'⏹ ನಿಲ್ಲಿಸಿ', dlBtn:'📄 PDF ಡೌನ್‌ಲೋಡ್',
+    scheduleTitle:'⚠️ ಅನ್ವಯಿಕ ವೇಳಾಪಟ್ಟಿ ಮತ್ತು ಎಚ್ಚರಿಕೆಗಳು',
+    langNote:'ಕನ್ನಡ ಭಾಷೆಯಲ್ಲಿ ಉತ್ತರ ನೀಡಿ.'
+  },
+  hi:{
+    back:'← वापस', so:'साइन आउट',
+    pgTitle:'उर्वरक <em>सिफारिश</em>',
+    pgSub:'अपनी फसल और मिट्टी डेटा के आधार पर AI उर्वरक सलाह पाएं',
+    frmTitle:'📋 फसल और मिट्टी विवरण',
+    lCrop:'फसल का नाम', cropOpt:'फसल चुनें',
+    lN:'नाइट्रोजन (N) किग्रा/हे', lP:'फास्फोरस (P) किग्रा/हे', lK:'पोटाश (K) किग्रा/हे',
+    lPH:'मिट्टी pH', lSoil:'मिट्टी का प्रकार', soilOpt:'मिट्टी का प्रकार चुनें', lStage:'विकास अवस्था',
+    gs1:'बुवाई / रोपण', gs2:'अंकुर (0-30 दिन)', gs3:'वानस्पतिक विकास (30-60 दिन)',
+    gs4:'फूल आना', gs5:'फल / दाना भरना', gs6:'कटाई से पहले',
+    mainBtn:'🤖 उर्वरक सलाह पाएं', analyzing:'विश्लेषण हो रहा है...',
+    vBtn:'🔊 आवाज़ आउटपुट', stopV:'⏹ रोकें', dlBtn:'📄 PDF डाउनलोड',
+    scheduleTitle:'⚠️ अनुप्रयोग कार्यक्रम और चेतावनियाँ',
+    langNote:'हिंदी भाषा में उत्तर दें.'
+  }
+};
+
+var CL = localStorage.getItem('fcLang') || 'en';
+
+// ── APPLY LANGUAGE ────────────────────────────────────────────────────────
+function applyLang(l) {
+  CL = l;
+  localStorage.setItem('fcLang', l);
+  var t = FL[l];
+  document.getElementById('currentLang').textContent = l.toUpperCase();
+  document.getElementById('backBtn').textContent = t.back;
+  document.getElementById('soBtn').textContent = t.so;
+  document.getElementById('pgTitle').innerHTML = t.pgTitle;
+  document.getElementById('pgSub').textContent = t.pgSub;
+  document.getElementById('frmTitle').textContent = t.frmTitle;
+  document.getElementById('lCrop').textContent = t.lCrop;
+  document.getElementById('cropOpt').textContent = t.cropOpt;
+  document.getElementById('lN').textContent = t.lN;
+  document.getElementById('lP').textContent = t.lP;
+  document.getElementById('lK').textContent = t.lK;
+  document.getElementById('lPH').textContent = t.lPH;
+  document.getElementById('lSoil').textContent = t.lSoil;
+  document.getElementById('soilOpt').textContent = t.soilOpt;
+  document.getElementById('lStage').textContent = t.lStage;
+  document.getElementById('gs1').textContent = t.gs1;
+  document.getElementById('gs2').textContent = t.gs2;
+  document.getElementById('gs3').textContent = t.gs3;
+  document.getElementById('gs4').textContent = t.gs4;
+  document.getElementById('gs5').textContent = t.gs5;
+  document.getElementById('gs6').textContent = t.gs6;
+  document.getElementById('btnLabel').textContent = t.mainBtn;
+  document.getElementById('vBtnTxt').textContent = t.vBtn;
+  document.getElementById('dlBtnTxt').textContent = t.dlBtn;
+  document.getElementById('scheduleTitle').textContent = t.scheduleTitle;
+  document.querySelectorAll('.lang-option').forEach(function(o, i) {
+    o.classList.toggle('active', ['en','kn','hi'][i] === l);
+  });
+  document.getElementById('langDropdown').classList.remove('open');
+}
+
+function setLang(l) { applyLang(l); }
+function toggleLang(e) { e.stopPropagation(); document.getElementById('langDropdown').classList.toggle('open'); }
+document.addEventListener('click', function() { document.getElementById('langDropdown').classList.remove('open'); });
+
+function toggleTheme() {
+  var d = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', d ? 'light' : 'dark');
+  document.getElementById('themeKnob').textContent = d ? '☀️' : '🌙';
+  localStorage.setItem('fcTheme', d ? 'light' : 'dark');
+}
+
+function showToast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + (type || 'success') + ' show';
+  setTimeout(function() { t.classList.remove('show'); }, 3500);
+}
+
+function setLoading(on) {
+  document.getElementById('mainBtn').disabled = on;
+  document.getElementById('btnSpinner').style.display = on ? 'block' : 'none';
+  document.getElementById('btnLabel').textContent = on ? FL[CL].analyzing : FL[CL].mainBtn;
+}
+
+// ── FERTILIZER ICON MAP ───────────────────────────────────────────────────
+var FERT_ICONS = { urea:'🌿', dap:'💊', npk:'⚗️', potash:'🔷', organic:'🍃', compost:'♻️', micro:'🔬', default:'🧪' };
+function getFertIcon(name) {
+  var k = name.toLowerCase();
+  var keys = Object.keys(FERT_ICONS);
+  for (var i = 0; i < keys.length; i++) {
+    if (k.includes(keys[i])) return FERT_ICONS[keys[i]];
+  }
+  return FERT_ICONS.default;
+}
+
+// ── MAIN API CALL ─────────────────────────────────────────────────────────
+async function getFertilizerAdvice() {
+  var crop  = document.getElementById('cropName').value;
+  var N     = document.getElementById('nitrogen').value;
+  var P     = document.getElementById('phosphorus').value;
+  var K     = document.getElementById('potassium').value;
+  var ph    = document.getElementById('ph').value;
+  var soil  = document.getElementById('soilType').value;
+  var stage = document.getElementById('growthStage').value;
+
+  if (!crop) { showToast('Please select a crop first.', 'error'); return; }
+  if (!N && !P && !K) { showToast('Please enter at least one NPK value.', 'error'); return; }
+
+  setLoading(true);
+  var langNote = FL[CL].langNote;
+
+  var prompt = 'You are an expert agricultural scientist. Based on the following data, recommend the best fertilizers.\n\n' +
+    'Crop: ' + crop + '\n' +
+    'Soil NPK: N=' + (N||'unknown') + ', P=' + (P||'unknown') + ', K=' + (K||'unknown') + ' kg/ha\n' +
+    'Soil pH: ' + (ph||'unknown') + '\n' +
+    'Soil Type: ' + (soil||'unknown') + '\n' +
+    'Growth Stage: ' + stage + '\n\n' +
+    'Respond ONLY in this exact JSON format (no markdown, no extra text):\n' +
+    '{"fertilizers":[{"name":"Fertilizer Name","type":"Chemical/Organic/Micronutrient","dosage":"50 kg/ha","timing":"At sowing","method":"Basal/Top dressing/Foliar","reason":"Why this fertilizer is needed","precaution":"Any precaution"}],"schedule":"Detailed application schedule","warnings":"Important warnings and soil health tips"}\n' +
+    langNote;
+
+  try {
+    var res = await fetch(GROQ_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + GROQ_KEY },
+      body: JSON.stringify({
+        model: GROQ_MODEL,
+        messages: [{ role: 'user', content: prompt }],
+        max_tokens: 2000,
+        temperature: 0.7
+      })
+    });
+    var data = await res.json();
+    if (!res.ok) throw new Error(data.error && data.error.message ? data.error.message : 'API error');
+    var raw = data.choices[0].message.content.trim().replace(/```json/g,'').replace(/```/g,'').trim();
+    var parsed = JSON.parse(raw);
+    displayResults(parsed, crop);
+    saveHistory({ crop:crop, N:N, P:P, K:K, ph:ph, soil:soil, stage:stage }, parsed);
+    lastResult = 'Fertilizer Recommendations for ' + crop + ':\n' +
+      parsed.fertilizers.map(function(f){ return f.name + ': ' + f.dosage + ', apply at ' + f.timing + '. ' + f.reason; }).join('\n') +
+      '\n\nSchedule: ' + parsed.schedule + '\n\nWarnings: ' + parsed.warnings;
+  } catch(e) {
+    showToast('AI error: ' + e.message, 'error');
+    console.error(e);
+  }
+  setLoading(false);
+}
+
+// ── DISPLAY RESULTS ───────────────────────────────────────────────────────
+function displayResults(data, crop) {
+  var html = '';
+  data.fertilizers.forEach(function(f) {
+    html += '<div class="fert-card">' +
+      '<div class="fert-icon">' + getFertIcon(f.name) + '</div>' +
+      '<div class="fert-name">' + f.name + '</div>' +
+      '<div class="fert-type">' + f.type + '</div>' +
+      '<div class="fert-dosage">&#128207; ' + f.dosage + '</div>' +
+      '<div class="fert-desc">' + f.reason + '</div>' +
+      '<div class="fert-when">&#9200; ' + f.timing + ' | ' + f.method + '</div>' +
+      (f.precaution ? '<div style="font-size:0.75rem;color:var(--gold);margin-top:0.4rem;">&#9888;&#65039; ' + f.precaution + '</div>' : '') +
+      '</div>';
+  });
+  document.getElementById('fertGrid').innerHTML = html;
+  document.getElementById('adviceText').textContent = data.schedule + '\n\n' + data.warnings;
+  document.getElementById('adviceBox').style.display = 'block';
+  document.getElementById('resultsWrap').classList.add('show');
+  document.getElementById('resultsWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── SAVE HISTORY ──────────────────────────────────────────────────────────
+async function saveHistory(input, result) {
+  if (!window._uid) return;
+  try {
+    await fetch(SUPA_URL + '/rest/v1/scan_history', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ user_id: window._uid, feature: 'fertilizer', input_data: input, result_data: result })
+    });
+  } catch(e) {}
+}
+
+// ── VOICE ─────────────────────────────────────────────────────────────────
+function toggleVoice() {
+  var btn = document.getElementById('voiceBtn');
+  var span = document.getElementById('vBtnTxt');
+  if (isSpeaking) {
+    window.speechSynthesis.cancel();
+    isSpeaking = false;
+    span.textContent = FL[CL].vBtn;
+    btn.classList.remove('speaking');
+    return;
+  }
+  if (!lastResult) { showToast('No results to read', 'error'); return; }
+  var utt = new SpeechSynthesisUtterance(lastResult);
+  utt.lang = CL === 'kn' ? 'kn-IN' : CL === 'hi' ? 'hi-IN' : 'en-US';
+  utt.rate = 0.9;
+  var voices = window.speechSynthesis.getVoices();
+  var picked = voices.find(function(v){ return v.lang === utt.lang; }) ||
+               voices.find(function(v){ return v.lang.startsWith(CL === 'en' ? 'en' : CL); });
+  if (picked) utt.voice = picked;
+  isSpeaking = true;
+  span.textContent = FL[CL].stopV;
+  btn.classList.add('speaking');
+  utt.onend = function() { isSpeaking = false; span.textContent = FL[CL].vBtn; btn.classList.remove('speaking'); };
+  utt.onerror = function() { isSpeaking = false; span.textContent = FL[CL].vBtn; btn.classList.remove('speaking'); };
+  window.speechSynthesis.speak(utt);
+}
+
+// ── PDF DOWNLOAD ──────────────────────────────────────────────────────────
+function downloadPDF() {
+  if (!lastResult) { showToast('No results to download', 'error'); return; }
+  try {
+    var jsPDFLib = window.jspdf && window.jspdf.jsPDF ? window.jspdf.jsPDF : (window.jsPDF || null);
+    if (!jsPDFLib) { showToast('PDF library loading... try again', 'error'); return; }
+    var doc = new jsPDFLib({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    var W = 210, margin = 18, y = 20;
+
+    // Header
+    doc.setFillColor(45,106,45); doc.rect(0,0,W,40,'F');
+    doc.setTextColor(255,255,255); doc.setFontSize(24); doc.setFont('helvetica','bold');
+    doc.text('Farm-Care AI', margin, 17);
+    doc.setFontSize(14); doc.setFont('helvetica','normal');
+    doc.text('Fertilizer Recommendation Report', margin, 28);
+    doc.setFontSize(9); doc.text('Generated: ' + new Date().toLocaleString(), margin, 36);
+    y = 52;
+
+    // Schedule box
+    var advText = document.getElementById('adviceText').textContent;
+    if (advText) {
+      doc.setFillColor(255,248,225); doc.rect(margin,y,W-margin*2,10,'F');
+      doc.setFontSize(12); doc.setFont('helvetica','bold'); doc.setTextColor(200,100,10);
+      doc.text('Application Schedule & Warnings', margin+4, y+7);
+      y += 14;
+      doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(50,50,50);
+      var advLines = doc.splitTextToSize(advText, W-margin*2-4);
+      doc.text(advLines, margin+2, y);
+      y += advLines.length * 4.5 + 10;
+    }
+
+    // Fertilizer cards
+    var fertCards = document.querySelectorAll('.fert-card');
+    fertCards.forEach(function(card, i) {
+      if (y > 250) { doc.addPage(); y = 20; }
+      var name    = card.querySelector('.fert-name')   ? card.querySelector('.fert-name').textContent   : '';
+      var type    = card.querySelector('.fert-type')   ? card.querySelector('.fert-type').textContent   : '';
+      var dosage  = card.querySelector('.fert-dosage') ? card.querySelector('.fert-dosage').textContent : '';
+      var desc    = card.querySelector('.fert-desc')   ? card.querySelector('.fert-desc').textContent   : '';
+      var when    = card.querySelector('.fert-when')   ? card.querySelector('.fert-when').textContent   : '';
+
+      doc.setFillColor(240,248,240); doc.setDrawColor(45,106,45); doc.setLineWidth(0.5);
+      doc.rect(margin, y, W-margin*2, 10, 'FD');
+      doc.setFontSize(13); doc.setFont('helvetica','bold'); doc.setTextColor(45,106,45);
+      doc.text((i+1) + '.  ' + name, margin+4, y+7);
+      doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.setTextColor(200,100,10);
+      doc.text(type, W-margin-4, y+7, { align:'right' });
+      y += 14;
+
+      doc.setFontSize(11); doc.setFont('helvetica','bold'); doc.setTextColor(21,101,192);
+      doc.text('Dosage: ', margin+4, y);
+      doc.setFont('helvetica','normal'); doc.setTextColor(50,50,50);
+      doc.text(dosage.replace(/[📏⏰]/g,'').trim(), margin+24, y);
+      y += 7;
+
+      if (when) {
+        doc.setFontSize(9); doc.setFont('helvetica','bold'); doc.setTextColor(45,106,45);
+        doc.text('Timing: ', margin+4, y);
+        doc.setFont('helvetica','normal'); doc.setTextColor(50,50,50);
+        doc.text(when.replace(/[⏰📏]/g,'').trim(), margin+22, y);
+        y += 7;
+      }
+      if (desc) {
+        var dLines = doc.splitTextToSize(desc, W-margin*2-8);
+        doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.setTextColor(80,80,80);
+        doc.text(dLines, margin+4, y); y += dLines.length * 4.5;
+      }
+      y += 8;
+    });
+
+    // Footer
+    var pc = doc.internal.getNumberOfPages();
+    for (var pg = 1; pg <= pc; pg++) {
+      doc.setPage(pg); doc.setFillColor(245,248,245); doc.rect(0,285,W,12,'F');
+      doc.setFontSize(8); doc.setTextColor(120,120,120);
+      doc.text('Farm-Care AI — Where Agriculture Meets Intelligence | Page ' + pg + ' of ' + pc, margin, 292);
+    }
+    doc.save('fertilizer-report-' + new Date().toISOString().split('T')[0] + '.pdf');
+    showToast('PDF downloaded!', 'success');
+  } catch(e) {
+    showToast('PDF error: ' + e.message, 'error');
+    console.error(e);
+  }
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+(function() {
+  var s = localStorage.getItem('fcTheme') || 'light';
+  document.documentElement.setAttribute('data-theme', s);
+  document.getElementById('themeKnob').textContent = s === 'dark' ? '🌙' : '☀️';
+  applyLang(CL);
+  if (window.speechSynthesis) {
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.addEventListener('voiceschanged', function() {});
+  }
+}());
+</script>
+</body>
+</html>

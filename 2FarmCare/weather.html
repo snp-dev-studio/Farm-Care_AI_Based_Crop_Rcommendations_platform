@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Weather Advisory — Farm-Care AI</title>
+<link rel="icon" href="logofcare1.jpeg" type="image/jpeg"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#f4f8f0;--bg2:#eaf3e3;--card:rgba(255,255,255,0.92);--card-border:rgba(45,106,45,0.18);--text:#1a3a1a;--text2:#3a5a3a;--muted:#7a9a7a;--primary:#2d6a2d;--gold:#c8920a;--gold-light:#f0b930;--gold-glow:rgba(212,160,23,0.25);--shadow:rgba(45,106,45,0.12);--nav-bg:rgba(244,248,240,0.92);--badge-bg:rgba(45,106,45,0.08);--input-bg:#fff;--input-border:rgba(45,106,45,0.25);--transition:0.3s cubic-bezier(.4,0,.2,1);}
+[data-theme="dark"]{--bg:#0a140a;--bg2:#0f1f0f;--card:rgba(15,30,15,0.92);--card-border:rgba(255,215,0,0.15);--text:#e8f5e9;--text2:#a8d5a8;--muted:#6a9a6a;--primary:#4caf50;--gold:#ffd700;--gold-light:#ffe066;--gold-glow:rgba(255,215,0,0.2);--shadow:rgba(0,0,0,0.4);--nav-bg:rgba(10,20,10,0.95);--badge-bg:rgba(255,215,0,0.08);--input-bg:rgba(20,40,20,0.9);--input-border:rgba(255,215,0,0.2);}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background var(--transition),color var(--transition);}
+h1,h2,h3{font-family:'Cormorant Garamond',serif;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-thumb{background:var(--primary);border-radius:3px;}
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;height:64px;background:var(--nav-bg);backdrop-filter:blur(18px);border-bottom:1px solid var(--card-border);}
+.nav-logo{display:flex;align-items:center;gap:0.6rem;text-decoration:none;}.nav-logo img{height:36px;width:36px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);}
+.nav-brand{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:700;color:var(--primary);}.nav-brand span{color:var(--gold);}
+.nav-right{display:flex;align-items:center;gap:0.6rem;}
+.back-btn{display:flex;align-items:center;gap:0.4rem;color:var(--text2);text-decoration:none;font-size:0.82rem;padding:0.3rem 0.85rem;border:1px solid var(--card-border);border-radius:16px;transition:all 0.2s;}.back-btn:hover{border-color:var(--primary);color:var(--primary);}
+.lang-wrap{position:relative;}.lang-btn{display:flex;align-items:center;gap:0.3rem;background:var(--badge-bg);border:1px solid var(--card-border);border-radius:16px;padding:0.28rem 0.7rem;cursor:pointer;font-size:0.75rem;color:var(--text2);transition:all 0.2s;}.lang-btn:hover{border-color:var(--gold);color:var(--gold);}
+.lang-dropdown{position:absolute;top:42px;right:0;background:var(--card);backdrop-filter:blur(20px);border:1px solid var(--card-border);border-radius:12px;overflow:hidden;min-width:130px;box-shadow:0 12px 40px var(--shadow);display:none;z-index:2000;}.lang-dropdown.open{display:block;}
+.lang-option{padding:0.55rem 1rem;cursor:pointer;font-size:0.82rem;color:var(--text2);transition:background 0.2s;display:flex;align-items:center;gap:0.4rem;}.lang-option:hover{background:var(--badge-bg);color:var(--primary);}.lang-option.active{color:var(--gold);font-weight:600;}
+.theme-toggle{width:42px;height:24px;background:var(--card);border:1px solid var(--card-border);border-radius:12px;cursor:pointer;position:relative;display:flex;align-items:center;}.toggle-knob{position:absolute;left:3px;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--primary));transition:transform 0.3s;display:flex;align-items:center;justify-content:center;font-size:10px;}[data-theme="dark"] .toggle-knob{transform:translateX(18px);}
+.signout-btn{background:none;border:1px solid var(--card-border);color:var(--text2);border-radius:16px;padding:0.3rem 0.85rem;font-size:0.78rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;}.signout-btn:hover{border-color:#d32f2f;color:#d32f2f;}
+.page-wrap{padding-top:84px;padding-bottom:3rem;max-width:900px;margin:0 auto;padding-left:1.5rem;padding-right:1.5rem;}
+.page-header{display:flex;align-items:center;gap:1rem;margin-bottom:0.5rem;}.page-header-icon{font-size:2.2rem;}
+.page-title{font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:700;color:var(--text);}.page-title em{color:var(--primary);font-style:italic;}
+.page-sub{color:var(--muted);font-size:0.9rem;margin-bottom:2rem;}
+.form-card{background:var(--card);border:1px solid var(--card-border);border-radius:20px;padding:1.75rem;backdrop-filter:blur(12px);margin-bottom:1.5rem;}
+.form-row{display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;}
+.form-group{display:flex;flex-direction:column;gap:0.3rem;flex:1;min-width:200px;}
+.form-label{font-size:0.76rem;font-weight:600;color:var(--text2);letter-spacing:0.03em;}
+.form-input{width:100%;padding:0.65rem 0.9rem;background:var(--input-bg);border:1.5px solid var(--input-border);border-radius:10px;color:var(--text);font-size:0.88rem;font-family:'DM Sans',sans-serif;transition:border-color 0.25s;outline:none;}.form-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(45,106,45,0.1);}
+.form-input::placeholder{color:var(--muted);}
+.btn-row{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.25rem;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;padding:0.7rem 1.5rem;border:none;border-radius:50px;font-size:0.9rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.3s;}
+.btn-primary{background:linear-gradient(135deg,var(--primary),#1a5a1a);color:#fff;box-shadow:0 4px 16px var(--shadow);}.btn-primary:hover:not(:disabled){transform:translateY(-2px);}
+.btn-secondary{background:var(--badge-bg);border:1px solid var(--card-border);color:var(--text2);}.btn-secondary:hover{border-color:var(--primary);color:var(--primary);}
+.btn:disabled{opacity:0.6;cursor:not-allowed;}
+.spinner-inline{width:16px;height:16px;border:2px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;display:none;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.weather-hero{background:linear-gradient(135deg,#1a4a7a,#2d6a9a,#1a6a2d);border-radius:20px;padding:2rem;color:#fff;margin-bottom:1.5rem;display:none;position:relative;overflow:hidden;}
+.weather-hero.show{display:block;animation:fadeUp 0.4s ease;}
+.weather-hero::before{content:'';position:absolute;inset:0;opacity:0.1;background:url('https://images.unsplash.com/photo-1504608524841-42584120d693?w=800&q=50') center/cover;}
+.weather-main{position:relative;z-index:1;display:flex;align-items:center;gap:2rem;flex-wrap:wrap;}
+.weather-icon-big{font-size:5rem;line-height:1;}
+.weather-temp{font-family:'Cormorant Garamond',serif;font-size:3.5rem;font-weight:700;line-height:1;}
+.weather-desc{font-size:1.1rem;opacity:0.85;text-transform:capitalize;}
+.weather-loc{font-size:0.9rem;opacity:0.7;margin-top:0.3rem;}
+.weather-details{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:0.75rem;margin-top:1.5rem;position:relative;z-index:1;}
+.weather-detail{background:rgba(255,255,255,0.12);border-radius:12px;padding:0.75rem 1rem;backdrop-filter:blur(4px);}
+.wd-label{font-size:0.68rem;opacity:0.7;letter-spacing:0.06em;text-transform:uppercase;}
+.wd-value{font-size:1rem;font-weight:600;margin-top:0.2rem;}
+.advisory-box{background:var(--card);border:1px solid var(--card-border);border-radius:18px;padding:1.5rem;margin-top:1.5rem;display:none;}
+.advisory-box.show{display:block;animation:fadeUp 0.4s ease;}
+.advisory-title{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:700;color:var(--text);margin-bottom:1rem;}
+.advisory-items{display:flex;flex-direction:column;gap:0.75rem;}
+.advisory-item{display:flex;gap:0.75rem;align-items:flex-start;background:var(--badge-bg);border-radius:12px;padding:1rem;}
+.advisory-icon{font-size:1.4rem;flex-shrink:0;}
+.advisory-text{font-size:0.88rem;color:var(--text2);line-height:1.55;}
+.advisory-label{font-weight:600;color:var(--text);font-size:0.88rem;margin-bottom:0.2rem;}
+.result-actions{display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1rem;}
+.btn-action{display:inline-flex;align-items:center;gap:0.4rem;padding:0.5rem 1.1rem;border-radius:50px;font-size:0.82rem;font-weight:600;cursor:pointer;border:1px solid var(--card-border);background:var(--badge-bg);color:var(--text2);font-family:'DM Sans',sans-serif;transition:all 0.25s;}.btn-action:hover{border-color:var(--primary);color:var(--primary);}
+.btn-action.speaking{background:var(--gold);color:#fff;border-color:var(--gold);}
+.forecast-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:0.75rem;margin-top:1rem;}
+.forecast-card{background:var(--card);border:1px solid var(--card-border);border-radius:14px;padding:0.85rem;text-align:center;}
+.fc-day{font-size:0.72rem;color:var(--muted);margin-bottom:0.35rem;}
+.fc-icon{font-size:1.5rem;margin:0.2rem 0;}
+.fc-temp{font-size:0.9rem;font-weight:600;color:var(--text);}
+.fc-rain{font-size:0.7rem;color:var(--muted);margin-top:0.2rem;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+.toast{position:fixed;bottom:2rem;right:2rem;z-index:9999;padding:0.85rem 1.4rem;border-radius:14px;font-size:0.88rem;font-weight:500;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,0.25);transform:translateY(20px);opacity:0;transition:all 0.35s;pointer-events:none;}
+.toast.show{transform:translateY(0);opacity:1;}.toast.success{background:linear-gradient(135deg,#2e7d32,#1b5e20);}.toast.error{background:linear-gradient(135deg,#c62828,#b71c1c);}.toast.info{background:linear-gradient(135deg,#1565c0,#0d47a1);}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="dashboard.html"><img src="logofcare1.jpeg" alt="" onerror="this.style.display='none'"/><div class="nav-brand">Farm-Care <span>AI</span></div></a>
+  <div class="nav-right">
+    <a class="back-btn" href="dashboard.html">← Back</a>
+    <div class="lang-wrap"><button class="lang-btn" onclick="toggleLang(event)">🌐 <span id="currentLang">EN</span> ▾</button>
+      <div class="lang-dropdown" id="langDropdown">
+        <div class="lang-option active" onclick="setLang('en')">🇬🇧 English</div>
+        <div class="lang-option" onclick="setLang('kn')">🇮🇳 ಕನ್ನಡ</div>
+        <div class="lang-option" onclick="setLang('hi')">🇮🇳 हिंदी</div>
+      </div>
+    </div>
+    <div class="theme-toggle" onclick="toggleTheme()"><div class="toggle-knob" id="themeKnob">☀️</div></div>
+    <button class="signout-btn" onclick="doSignOut()">Sign Out</button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-header"><div class="page-header-icon">⛅</div><h1 class="page-title">Weather <em>Advisory</em></h1></div>
+  <p class="page-sub">Live weather data combined with AI-powered farming recommendations</p>
+
+  <div class="form-card">
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">City / Location Name</label><input class="form-input" type="text" id="cityInput" placeholder="e.g. Bangalore, Karnataka" onkeypress="if(event.key==='Enter')getWeather()"/></div>
+      <div class="form-group" style="max-width:180px;"><label class="form-label">Your Crop (optional)</label><input class="form-input" type="text" id="cropInput" placeholder="e.g. Rice"/></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="getWeather()" id="mainBtn">
+        <div class="spinner-inline" id="btnSpinner"></div>
+        <span id="btnLabel">🌤️ Get Weather & Advice</span>
+      </button>
+      <button class="btn btn-secondary" onclick="autoLocate()">📍 Use My Location</button>
+    </div>
+  </div>
+
+  <div class="weather-hero" id="weatherHero">
+    <div class="weather-main">
+      <div class="weather-icon-big" id="wxIcon">⛅</div>
+      <div>
+        <div class="weather-temp" id="wxTemp">--°C</div>
+        <div class="weather-desc" id="wxDesc">--</div>
+        <div class="weather-loc" id="wxLoc">--</div>
+      </div>
+    </div>
+    <div class="weather-details">
+      <div class="weather-detail"><div class="wd-label">Feels Like</div><div class="wd-value" id="wxFeels">--</div></div>
+      <div class="weather-detail"><div class="wd-label">Humidity</div><div class="wd-value" id="wxHum">--</div></div>
+      <div class="weather-detail"><div class="wd-label">Wind</div><div class="wd-value" id="wxWind">--</div></div>
+      <div class="weather-detail"><div class="wd-label">Pressure</div><div class="wd-value" id="wxPres">--</div></div>
+      <div class="weather-detail"><div class="wd-label">Visibility</div><div class="wd-value" id="wxVis">--</div></div>
+      <div class="weather-detail"><div class="wd-label">UV Index</div><div class="wd-value" id="wxUV">--</div></div>
+    </div>
+  </div>
+
+  <div class="advisory-box" id="advisoryBox">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem;">
+      <div class="advisory-title" style="margin-bottom:0;">🤖 AI Farming Advisory</div>
+      <div style="display:flex;gap:0.5rem;">
+        <button class="btn-action" id="voiceBtn" onclick="toggleVoice()">🔊 Voice Output</button>
+        <button class="btn-action" onclick="downloadPDF()">📄 Download PDF</button>
+      </div>
+    </div>
+    <div class="advisory-items" id="advisoryItems"></div>
+    <div style="margin-top:1.25rem;">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:700;color:var(--text);margin-bottom:0.75rem;">📅 5-Day Forecast</div>
+      <div class="forecast-grid" id="forecastGrid"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+const app = initializeApp({apiKey:"AIzaSyBSp8Tu3XBfs4rdb0J-34vkPoZYfu55lVM",authDomain:"farm-care-ai-a394f.firebaseapp.com",projectId:"farm-care-ai-a394f",storageBucket:"farm-care-ai-a394f.firebasestorage.app",messagingSenderId:"199628019917",appId:"1:199628019917:web:5040766f4ac03b2baef184"});
+const auth = getAuth(app);
+onAuthStateChanged(auth, u => { if(!u){window.location.href='auth.html';return;} window._uid=u.uid; });
+window.doSignOut = async () => { await signOut(auth); window.location.href='index.html'; };
+</script>
+
+<script>
+const WEATHER_KEY = "eac3bd3b1fc00fd760e1f7a1ca9bea6a";
+const GROK_KEY   = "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";
+const GROK_URL   = "https://api.groq.com/openai/v1/chat/completions";
+const GROK_MODEL = "llama-3.3-70b-versatile";
+
+const SUPA_URL = "https://tgappppkhmkrwvpnlnrb.supabase.co";
+const SUPA_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRnYXBwcHBraG1rcnd2cG5sbnJiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwMTA3NzUsImV4cCI6MjA5MjU4Njc3NX0.UR3f5HuTv8OHZj25YvyuU5xQbinSF5zyEQwADuddq-E";
+let lastResult=''; let isSpeaking=false; let wxData=null;
+
+const WX_ICONS={800:'☀️',801:'🌤️',802:'⛅',803:'🌥️',804:'☁️',default:'⛅'};
+function getWxIcon(id){if(id>=200&&id<300)return'⛈️';if(id>=300&&id<400)return'🌦️';if(id>=500&&id<600)return'🌧️';if(id>=600&&id<700)return'❄️';if(id>=700&&id<800)return'🌫️';return WX_ICONS[id]||WX_ICONS.default;}
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+async function getWeather(){
+  const city=document.getElementById('cityInput').value.trim();
+  if(!city){showToast('Please enter a city name','error');return;}
+  setLoading(true);
+  try{
+    const r=await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${WEATHER_KEY}&units=metric`);
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.message||'City not found');
+    wxData=d;
+    displayWeather(d);
+    await fetchForecast(d.coord.lat,d.coord.lon);
+    await getAIAdvice(d);
+  }catch(e){showToast('Error: '+e.message,'error');}
+  setLoading(false);
+}
+
+function displayWeather(d){
+  document.getElementById('wxIcon').textContent=getWxIcon(d.weather[0].id);
+  document.getElementById('wxTemp').textContent=`${Math.round(d.main.temp)}°C`;
+  document.getElementById('wxDesc').textContent=d.weather[0].description;
+  document.getElementById('wxLoc').textContent=`${d.name}, ${d.sys.country}`;
+  document.getElementById('wxFeels').textContent=`${Math.round(d.main.feels_like)}°C`;
+  document.getElementById('wxHum').textContent=`${d.main.humidity}%`;
+  document.getElementById('wxWind').textContent=`${Math.round(d.wind.speed*3.6)} km/h`;
+  document.getElementById('wxPres').textContent=`${d.main.pressure} hPa`;
+  document.getElementById('wxVis').textContent=`${Math.round((d.visibility||0)/1000)} km`;
+  document.getElementById('wxUV').textContent='--';
+  document.getElementById('weatherHero').classList.add('show');
+}
+
+async function fetchForecast(lat,lon){
+  try{
+    const r=await fetch(`https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${WEATHER_KEY}&units=metric&cnt=40`);
+    const d=await r.json();
+    if(!r.ok)return;
+    const daily={};
+    d.list.forEach(item=>{
+      const date=new Date(item.dt*1000);
+      const day=DAYS[date.getDay()];
+      if(!daily[day]){daily[day]={icon:getWxIcon(item.weather[0].id),tempMax:item.main.temp_max,tempMin:item.main.temp_min,rain:(item.rain?.['3h']||0)};}
+      else{daily[day].tempMax=Math.max(daily[day].tempMax,item.main.temp_max);daily[day].tempMin=Math.min(daily[day].tempMin,item.main.temp_min);}
+    });
+    const entries=Object.entries(daily).slice(0,5);
+    document.getElementById('forecastGrid').innerHTML=entries.map(([day,v])=>`
+      <div class="forecast-card">
+        <div class="fc-day">${day}</div>
+        <div class="fc-icon">${v.icon}</div>
+        <div class="fc-temp">${Math.round(v.tempMax)}° / ${Math.round(v.tempMin)}°</div>
+        <div class="fc-rain">💧 ${v.rain.toFixed(1)}mm</div>
+      </div>`).join('');
+  }catch(e){}
+}
+
+async function getAIAdvice(wx){
+  const crop=document.getElementById('cropInput').value.trim();
+  const lang=localStorage.getItem('fcLang')||'en';
+  const langNote=lang==='kn'?'Respond in Kannada.':lang==='hi'?'Respond in Hindi.':'Respond in English.';
+  const prompt=`You are an expert farming advisor AI. Based on this weather data, give specific farming advice.
+
+Weather: ${wx.weather[0].description}, Temp: ${Math.round(wx.main.temp)}°C, Humidity: ${wx.main.humidity}%, Wind: ${Math.round(wx.wind.speed*3.6)} km/h, Pressure: ${wx.main.pressure} hPa
+Location: ${wx.name}${crop?`, Current Crop: ${crop}`:''}
+
+Respond ONLY in this JSON (no markdown):
+{
+  "advisory": [
+    {"icon":"🌾","title":"Activity Title","advice":"Specific farming action to take or avoid today"},
+    {"icon":"💧","title":"Irrigation","advice":"Irrigation recommendation"},
+    {"icon":"🌿","title":"Pest & Disease","advice":"Risk and prevention advice"},
+    {"icon":"🧪","title":"Spraying","advice":"Whether to spray fertilizers or pesticides"},
+    {"icon":"☀️","title":"Harvest/Planting","advice":"Harvesting or planting guidance"}
+  ],
+  "summary": "2 sentence overall summary for the farmer"
+}
+${langNote}`;
+
+  try{
+    const res = await fetch(GROK_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${GROK_KEY}`
+      },
+      body: JSON.stringify({
+        model: GROK_MODEL,
+        messages: [{ role: 'user', content: prompt }],
+        max_tokens: 1500,
+        temperature: 0.6
+      })
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error?.message || 'Grok API error');
+    let raw = data.choices[0].message.content.trim().replace(/```json/g,'').replace(/```/g,'').trim();
+    const parsed = JSON.parse(raw);
+    document.getElementById('advisoryItems').innerHTML=parsed.advisory.map(a=>`
+      <div class="advisory-item">
+        <div class="advisory-icon">${a.icon}</div>
+        <div><div class="advisory-label">${a.title}</div><div class="advisory-text">${a.advice}</div></div>
+      </div>`).join('');
+    document.getElementById('advisoryBox').classList.add('show');
+    lastResult=`Weather Advisory for ${wx.name}:\nTemperature: ${Math.round(wx.main.temp)}°C, Humidity: ${wx.main.humidity}%\n\n${parsed.advisory.map(a=>`${a.title}: ${a.advice}`).join('\n')}\n\nSummary: ${parsed.summary}`;
+    if(window._uid){
+      try{await fetch(`${SUPA_URL}/rest/v1/scan_history`,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPA_KEY,'Authorization':`Bearer ${SUPA_KEY}`,'Prefer':'return=minimal'},body:JSON.stringify({user_id:window._uid,feature:'weather',input_data:{city:wx.name,crop:document.getElementById('cropInput').value},result_data:parsed})});}catch(e){}
+    }
+  }catch(e){showToast('AI advisory error: '+e.message,'error');}
+}
+
+function autoLocate(){
+  if(!navigator.geolocation){showToast('Geolocation not supported','error');return;}
+  showToast('Detecting your location...','info');
+  setLoading(true);
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    try{
+      const r=await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}&appid=${WEATHER_KEY}&units=metric`);
+      const d=await r.json();
+      if(!r.ok)throw new Error(d.message);
+      document.getElementById('cityInput').value=d.name;
+      wxData=d; displayWeather(d);
+      await fetchForecast(pos.coords.latitude,pos.coords.longitude);
+      await getAIAdvice(d);
+    }catch(e){showToast('Error: '+e.message,'error');}
+    setLoading(false);
+  },()=>{showToast('Location access denied','error');setLoading(false);});
+}
+
+function toggleVoice(){
+  const btn=document.getElementById('voiceBtn');
+  if(isSpeaking){window.speechSynthesis.cancel();isSpeaking=false;btn.textContent='🔊 Voice Output';btn.classList.remove('speaking');return;}
+  if(!lastResult){showToast('No advisory to read','error');return;}
+  const utt=new SpeechSynthesisUtterance(lastResult);utt.rate=0.92;
+  const voices=window.speechSynthesis.getVoices();
+  const male=voices.find(v=>v.name.includes('David')||v.name.includes('Daniel'))||voices.find(v=>v.lang.startsWith('en'));
+  if(male)utt.voice=male;
+  isSpeaking=true;btn.textContent='⏹ Stop Voice';btn.classList.add('speaking');
+  utt.onend=()=>{isSpeaking=false;btn.textContent='🔊 Voice Output';btn.classList.remove('speaking');};
+  window.speechSynthesis.speak(utt);
+}
+
+function downloadPDF(){
+  if(!lastResult){showToast('No data to download','error');return;}
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>Weather Advisory — Farm-Care AI</title><style>body{font-family:Georgia,serif;padding:40px;color:#1a3a1a;max-width:800px;margin:0 auto;}h1{color:#2d6a2d;border-bottom:3px solid #c8920a;padding-bottom:10px;}h2{color:#2d6a2d;margin:20px 0 10px;}.card{background:#f4f8f0;border-left:4px solid #2d6a2d;padding:15px;margin:10px 0;border-radius:0 8px 8px 0;}.footer{margin-top:40px;padding-top:15px;border-top:1px solid #ccc;color:#999;font-size:0.8rem;text-align:center;}</style></head><body>
+  <h1>⛅ Weather Advisory Report</h1><p style="color:#7a9a7a;">Generated: ${new Date().toLocaleString()}</p>
+  ${document.getElementById('advisoryItems').innerHTML}
+  <div class="footer">Farm-Care AI — Where Agriculture Meets Intelligence</div></body></html>`);
+  w.document.close();setTimeout(()=>w.print(),500);
+}
+
+function setLoading(on){document.getElementById('mainBtn').disabled=on;document.getElementById('btnSpinner').style.display=on?'block':'none';document.getElementById('btnLabel').textContent=on?'Loading...':'🌤️ Get Weather & Advice';}
+function showToast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${type} show`;setTimeout(()=>t.classList.remove('show'),3500);}
+function toggleTheme(){const isDark=document.documentElement.getAttribute('data-theme')==='dark';document.documentElement.setAttribute('data-theme',isDark?'light':'dark');document.getElementById('themeKnob').textContent=isDark?'☀️':'🌙';localStorage.setItem('fcTheme',isDark?'light':'dark');}
+function toggleLang(e){e.stopPropagation();document.getElementById('langDropdown').classList.toggle('open');}
+function setLang(l){localStorage.setItem('fcLang',l);document.getElementById('currentLang').textContent=l.toUpperCase();document.querySelectorAll('.lang-option').forEach((o,i)=>o.classList.toggle('active',['en','kn','hi'][i]===l));document.getElementById('langDropdown').classList.remove('open');}
+document.addEventListener('click',()=>document.getElementById('langDropdown').classList.remove('open'));
+(function(){const s=localStorage.getItem('fcTheme')||'light';document.documentElement.setAttribute('data-theme',s);document.getElementById('themeKnob').textContent=s==='dark'?'🌙':'☀️';const l=localStorage.getItem('fcLang')||'en';document.getElementById('currentLang').textContent=l.toUpperCase();document.querySelectorAll('.lang-option').forEach((o,i)=>o.classList.toggle('active',['en','kn','hi'][i]===l));})();
+window.speechSynthesis&&window.speechSynthesis.addEventListener('voiceschanged',()=>{});
+</script>
+</body>
+</html>

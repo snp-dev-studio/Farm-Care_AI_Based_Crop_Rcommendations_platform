@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Farm-Care AI — Sign In</title>
+  <link rel="icon" href="logofcare1.jpeg" type="image/jpeg"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+
+  <style>
+    :root {
+      --bg: #f4f8f0;
+      --bg2: #eaf3e3;
+      --card: rgba(255,255,255,0.90);
+      --card-border: rgba(45,106,45,0.18);
+      --text: #1a3a1a;
+      --text2: #3a5a3a;
+      --muted: #7a9a7a;
+      --primary: #2d6a2d;
+      --primary-hover: #245724;
+      --gold: #c8920a;
+      --gold-light: #f0b930;
+      --gold-glow: rgba(212,160,23,0.25);
+      --shadow: rgba(45,106,45,0.15);
+      --input-bg: rgba(255,255,255,0.95);
+      --input-border: rgba(45,106,45,0.25);
+      --input-focus: #2d6a2d;
+      --error: #d32f2f;
+      --success: #2e7d32;
+      --transition: 0.3s cubic-bezier(.4,0,.2,1);
+    }
+    [data-theme="dark"] {
+      --bg: #0a140a;
+      --bg2: #0f1f0f;
+      --card: rgba(15,30,15,0.95);
+      --card-border: rgba(255,215,0,0.18);
+      --text: #e8f5e9;
+      --text2: #a8d5a8;
+      --muted: #6a9a6a;
+      --primary: #4caf50;
+      --primary-hover: #388e3c;
+      --gold: #ffd700;
+      --gold-light: #ffe066;
+      --gold-glow: rgba(255,215,0,0.22);
+      --shadow: rgba(0,0,0,0.5);
+      --input-bg: rgba(20,40,20,0.9);
+      --input-border: rgba(255,215,0,0.2);
+      --input-focus: #4caf50;
+      --error: #ef5350;
+      --success: #66bb6a;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background var(--transition), color var(--transition);
+      overflow-x: hidden;
+    }
+
+    /* ── BG VISUAL ── */
+    .auth-bg {
+      position: fixed; inset: 0; z-index: 0;
+      background-image: url('https://images.unsplash.com/photo-1574943320219-553eb213f72d?w=1400&q=70&fit=crop');
+      background-size: cover; background-position: center;
+      opacity: 1.12;
+      transition: opacity 0.5s;
+    }
+    [data-theme="dark"] .auth-bg { opacity: 2.06; }
+    .auth-bg-gradient {
+      position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse at 20% 50%, rgba(45,106,45,0.08) 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 20%, rgba(200,146,10,0.06) 0%, transparent 50%);
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem; height: 64px;
+      background: rgba(244,248,240,0.85);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--card-border);
+      transition: background var(--transition);
+    }
+    [data-theme="dark"] nav { background: rgba(10,20,10,0.9); }
+    .nav-logo {
+      display: flex; align-items: center; gap: 0.65rem;
+      text-decoration: none;
+    }
+    .nav-logo img {
+      height: 36px; width: 36px; border-radius: 50%;
+      object-fit: cover; border: 2px solid var(--gold);
+      box-shadow: 0 0 10px var(--gold-glow);
+    }
+    .nav-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem; font-weight: 700; color: var(--primary);
+    }
+    .nav-brand span { color: var(--gold); }
+    .nav-right { display: flex; align-items: center; gap: 0.75rem; }
+    .back-btn {
+      display: flex; align-items: center; gap: 0.4rem;
+      color: var(--text2); text-decoration: none; font-size: 0.85rem;
+      padding: 0.35rem 0.9rem; border-radius: 20px;
+      border: 1px solid var(--card-border); background: transparent;
+      cursor: pointer; transition: all 0.25s;
+    }
+    .back-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .theme-toggle {
+      width: 42px; height: 24px;
+      background: var(--card); border: 1px solid var(--card-border);
+      border-radius: 12px; cursor: pointer; position: relative;
+      display: flex; align-items: center; transition: background 0.3s;
+    }
+    .toggle-knob {
+      position: absolute; left: 3px;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--primary));
+      transition: transform 0.3s; display: flex; align-items: center;
+      justify-content: center; font-size: 10px;
+    }
+    [data-theme="dark"] .toggle-knob { transform: translateX(18px); }
+
+    /* ── MAIN LAYOUT ── */
+    main {
+      position: relative; z-index: 1;
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      padding: 100px 1.5rem 3rem;
+    }
+
+    .auth-wrapper {
+      display: grid; grid-template-columns: 1fr 1fr;
+      max-width: 960px; width: 100%;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 32px 80px var(--shadow);
+      backdrop-filter: blur(20px);
+      animation: slideUp 0.6s cubic-bezier(.4,0,.2,1) both;
+    }
+    @keyframes slideUp { from { opacity:0; transform: translateY(30px); } to { opacity:1; transform: translateY(0); } }
+
+    /* LEFT PANEL */
+    .auth-panel-left {
+      position: relative;
+      background: linear-gradient(160deg, #1a4a1a 0%, #2d6a2d 40%, #8a6a00 100%);
+      padding: 3rem 2.5rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      overflow: hidden;
+    }
+    .auth-panel-left::before {
+      content: ''; position: absolute; inset: 0;
+      background: url('https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=600&q=60') center/cover;
+      opacity: 0.18;
+    }
+    .left-content { position: relative; z-index: 1; }
+    .left-logo {
+      display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2.5rem;
+    }
+    .left-logo img {
+      width: 56px; height: 56px; border-radius: 50%;
+      border: 2px solid rgba(255,215,0,0.5);
+      box-shadow: 0 0 20px rgba(255,215,0,0.2);
+    }
+    .left-logo-text { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 700; color: #fff; }
+    .left-logo-text span { color: var(--gold-light); }
+    .left-tagline {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 700; color: #fff; line-height: 1.25;
+      margin-bottom: 1.2rem;
+    }
+    .left-tagline em { color: var(--gold-light); font-style: italic; }
+    .left-desc { font-size: 0.9rem; color: rgba(255,255,255,0.72); line-height: 1.7; }
+    .left-features { margin-top: 2rem; display: flex; flex-direction: column; gap: 0.85rem; }
+    .left-feat {
+      display: flex; align-items: center; gap: 0.75rem;
+      font-size: 0.85rem; color: rgba(255,255,255,0.85);
+    }
+    .left-feat-icon {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: rgba(255,255,255,0.12); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .left-bottom { position: relative; z-index: 1; }
+    .left-bottom-tag { font-size: 0.72rem; color: rgba(255,255,255,0.45); letter-spacing: 0.06em; }
+
+    /* RIGHT PANEL */
+    .auth-panel-right {
+      padding: 3rem 2.5rem;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .auth-tabs {
+      display: flex; gap: 0; margin-bottom: 2rem;
+      background: var(--bg2); border-radius: 14px; padding: 4px;
+    }
+    .auth-tab {
+      flex: 1; text-align: center; padding: 0.6rem 1rem;
+      font-size: 0.88rem; font-weight: 600; cursor: pointer;
+      border-radius: 10px; color: var(--muted);
+      transition: all 0.25s;
+    }
+    .auth-tab.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+
+    .auth-form { display: none; flex-direction: column; gap: 1.1rem; }
+    .auth-form.active { display: flex; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-label {
+      font-size: 0.8rem; font-weight: 600; color: var(--text2);
+      letter-spacing: 0.03em;
+    }
+    .form-input {
+      width: 100%; padding: 0.75rem 1rem;
+      background: var(--input-bg); border: 1.5px solid var(--input-border);
+      border-radius: 12px; color: var(--text);
+      font-size: 0.92rem; font-family: 'DM Sans', sans-serif;
+      transition: border-color 0.25s, box-shadow 0.25s;
+      outline: none;
+    }
+    .form-input:focus {
+      border-color: var(--input-focus);
+      box-shadow: 0 0 0 3px rgba(45,106,45,0.12);
+    }
+    [data-theme="dark"] .form-input:focus { box-shadow: 0 0 0 3px rgba(76,175,80,0.15); }
+    .form-input::placeholder { color: var(--muted); font-size: 0.88rem; }
+
+    .password-wrap { position: relative; }
+    .password-wrap .form-input { padding-right: 3rem; }
+    .toggle-pass {
+      position: absolute; right: 1rem; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      color: var(--muted); font-size: 1.1rem; line-height: 1;
+      transition: color 0.2s;
+    }
+    .toggle-pass:hover { color: var(--primary); }
+
+    .forgot-link {
+      align-self: flex-end; font-size: 0.78rem; color: var(--gold);
+      text-decoration: none; cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .forgot-link:hover { opacity: 0.75; }
+
+    .btn-submit {
+      width: 100%; padding: 0.85rem;
+      background: linear-gradient(135deg, var(--primary), #1a5a1a);
+      color: #fff; border: none; border-radius: 14px;
+      font-size: 0.97rem; font-weight: 700; cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.3s;
+      box-shadow: 0 6px 20px var(--shadow);
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    }
+    .btn-submit:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 28px var(--shadow); }
+    .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+
+    .divider {
+      display: flex; align-items: center; gap: 1rem;
+      font-size: 0.75rem; color: var(--muted); letter-spacing: 0.06em;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--card-border);
+    }
+
+    .btn-google {
+      width: 100%; padding: 0.8rem;
+      background: var(--input-bg); border: 1.5px solid var(--input-border);
+      border-radius: 14px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 0.75rem;
+      font-size: 0.92rem; font-weight: 600; color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.25s;
+    }
+    .btn-google:hover { border-color: var(--primary); box-shadow: 0 4px 16px var(--shadow); transform: translateY(-1px); }
+    .google-icon { width: 20px; height: 20px; }
+
+    /* Message banners */
+    .auth-msg {
+      padding: 0.75rem 1rem; border-radius: 10px;
+      font-size: 0.84rem; font-weight: 500;
+      display: none; align-items: center; gap: 0.5rem;
+    }
+    .auth-msg.error { display: flex; background: rgba(211,47,47,0.1); color: var(--error); border: 1px solid rgba(211,47,47,0.2); }
+    .auth-msg.success { display: flex; background: rgba(46,125,50,0.1); color: var(--success); border: 1px solid rgba(46,125,50,0.2); }
+
+    /* Loading spinner */
+    .spinner {
+      width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.7s linear infinite; display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Terms text */
+    .terms-text {
+      font-size: 0.73rem; color: var(--muted); text-align: center;
+      line-height: 1.5; margin-top: 0.5rem;
+    }
+    .terms-text a { color: var(--primary); text-decoration: none; }
+
+    /* Password strength */
+    .strength-bar {
+      height: 3px; border-radius: 2px;
+      background: var(--card-border); overflow: hidden; margin-top: 4px;
+    }
+    .strength-fill {
+      height: 100%; border-radius: 2px; width: 0%;
+      transition: width 0.3s, background 0.3s;
+    }
+    .strength-label { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+    /* Responsive */
+    @media (max-width: 700px) {
+      .auth-wrapper { grid-template-columns: 1fr; }
+      .auth-panel-left { display: none; }
+      .auth-panel-right { padding: 2rem 1.5rem; }
+      main { padding: 90px 1rem 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- BG -->
+<div class="auth-bg"></div>
+<div class="auth-bg-gradient"></div>
+
+<!-- NAVBAR -->
+<nav>
+  <a class="nav-logo" href="index.html">
+    <img src="logofcare1.jpeg" alt="Farm-Care AI" onerror="this.style.display='none'"/>
+    <div class="nav-brand">Farm-Care <span>AI</span></div>
+  </a>
+  <div class="nav-right">
+    <a href="index.html" class="back-btn">← Back to Home</a>
+    <div class="theme-toggle" onclick="toggleTheme()">
+      <div class="toggle-knob" id="themeKnob">☀️</div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main>
+  <div class="auth-wrapper">
+
+    <!-- LEFT PANEL -->
+    <div class="auth-panel-left">
+      <div class="left-content">
+        <div class="left-logo">
+          <img src="logofcare1.jpeg" alt="Farm-Care AI" onerror="this.style.display='none'"/>
+          <div class="left-logo-text">Farm-Care <span>AI</span></div>
+        </div>
+        <div class="left-tagline">Where Agriculture <em>Meets</em> Intelligence.</div>
+        <p class="left-desc">Join farmers using AI to grow better, waste less, and earn more.</p>
+        <div class="left-features">
+          <div class="left-feat"><div class="left-feat-icon">🌾</div> AI-powered crop recommendations</div>
+          <div class="left-feat"><div class="left-feat-icon">🔬</div> Instant crop disease detection</div>
+          <div class="left-feat"><div class="left-feat-icon">💬</div> Multilingual AI farm assistant</div>
+          <div class="left-feat"><div class="left-feat-icon">📄</div> Downloadable PDF reports</div>
+          <div class="left-feat"><div class="left-feat-icon">🔒</div> Secure & isolated</div>
+        </div>
+      </div>
+      <div class="left-bottom">
+        <div class="left-bottom-tag">Where Farmer Meets Intelligence</div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="auth-panel-right">
+
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tabSignIn" onclick="switchTab('signin')">Sign In</div>
+        <div class="auth-tab" id="tabSignUp" onclick="switchTab('signup')">Sign Up</div>
+      </div>
+
+      <!-- Error/Success Message -->
+      <div class="auth-msg" id="authMsg">
+        <span id="authMsgIcon">⚠️</span>
+        <span id="authMsgText"></span>
+      </div>
+
+      <!-- SIGN IN FORM -->
+      <form class="auth-form active" id="formSignIn" onsubmit="handleSignIn(event)">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input class="form-input" type="email" id="siEmail" placeholder="your@email.com" required autocomplete="email"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="password-wrap">
+            <input class="form-input" type="password" id="siPassword" placeholder="Enter your password" required autocomplete="current-password"/>
+            <button type="button" class="toggle-pass" onclick="togglePass('siPassword', this)">👁</button>
+          </div>
+        </div>
+        <a class="forgot-link" onclick="handleForgotPassword()">Forgot password?</a>
+        <button type="submit" class="btn-submit" id="btnSignIn">
+          <div class="spinner" id="spinSignIn"></div>
+          <span id="lblSignIn">Sign In →</span>
+        </button>
+        <div class="divider">OR CONTINUE WITH</div>
+        <button type="button" class="btn-google" onclick="handleGoogleSignIn()">
+          <svg class="google-icon" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          Continue with Google
+        </button>
+        <div class="terms-text">By signing in, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></div>
+      </form>
+
+      <!-- SIGN UP FORM -->
+      <form class="auth-form" id="formSignUp" onsubmit="handleSignUp(event)">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input class="form-input" type="text" id="suName" placeholder="Your full name" required autocomplete="name"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input class="form-input" type="email" id="suEmail" placeholder="your@email.com" required autocomplete="email"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="password-wrap">
+            <input class="form-input" type="password" id="suPassword" placeholder="Create a strong password" required autocomplete="new-password" oninput="checkStrength(this.value)"/>
+            <button type="button" class="toggle-pass" onclick="togglePass('suPassword', this)">👁</button>
+          </div>
+          <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+          <div class="strength-label" id="strengthLabel"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <div class="password-wrap">
+            <input class="form-input" type="password" id="suConfirm" placeholder="Re-enter password" required autocomplete="new-password"/>
+            <button type="button" class="toggle-pass" onclick="togglePass('suConfirm', this)">👁</button>
+          </div>
+        </div>
+        <button type="submit" class="btn-submit" id="btnSignUp">
+          <div class="spinner" id="spinSignUp"></div>
+          <span id="lblSignUp">Create Account →</span>
+        </button>
+        <div class="divider">OR SIGN UP WITH</div>
+        <button type="button" class="btn-google" onclick="handleGoogleSignIn()">
+          <svg class="google-icon" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          Continue with Google
+        </button>
+        <div class="terms-text">By signing up, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></div>
+      </form>
+
+    </div><!-- end right panel -->
+  </div><!-- end wrapper -->
+</main>
+
+<!-- FIREBASE -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    signInWithPopup,
+    GoogleAuthProvider,
+    sendPasswordResetEmail,
+    updateProfile,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBSp8Tu3XBfs4rdb0J-34vkPoZYfu55lVM",
+    authDomain: "farm-care-ai-a394f.firebaseapp.com",
+    projectId: "farm-care-ai-a394f",
+    storageBucket: "farm-care-ai-a394f.firebasestorage.app",
+    messagingSenderId: "199628019917",
+    appId: "1:199628019917:web:5040766f4ac03b2baef184"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
+
+  // If already logged in, go to dashboard
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      saveUserToSupabase(user);
+      window.location.href = 'dashboard.html';
+    }
+  });
+
+  // Save user to Supabase
+  async function saveUserToSupabase(user) {
+    const SUPA_URL = 'https://tgappppkhmkrwvpnlnrb.supabase.co';
+    const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRnYXBwcHBraG1rcnd2cG5sbnJiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwMTA3NzUsImV4cCI6MjA5MjU4Njc3NX0.UR3f5HuTv8OHZj25YvyuU5xQbinSF5zyEQwADuddq-E';
+    try {
+      await fetch(`${SUPA_URL}/rest/v1/users`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPA_KEY,
+          'Authorization': `Bearer ${SUPA_KEY}`,
+          'Prefer': 'resolution=ignore-duplicates'
+        },
+        body: JSON.stringify({
+          firebase_uid: user.uid,
+          email: user.email,
+          name: user.displayName || user.email.split('@')[0]
+        })
+      });
+    } catch(e) { console.log('Supabase save:', e); }
+  }
+
+  // Store auth functions globally for use in regular script
+  window._fbAuth = auth;
+  window._fbProvider = provider;
+  window._fbFns = {
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    signInWithPopup,
+    sendPasswordResetEmail,
+    updateProfile
+  };
+</script>
+
+<script>
+  /* ── THEME ── */
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    document.getElementById('themeKnob').textContent = isDark ? '☀️' : '🌙';
+    localStorage.setItem('fcTheme', isDark ? 'light' : 'dark');
+  }
+  (function(){
+    const saved = localStorage.getItem('fcTheme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+    document.getElementById('themeKnob').textContent = saved === 'dark' ? '🌙' : '☀️';
+  })();
+
+  /* ── TAB SWITCH ── */
+  function switchTab(tab) {
+    document.getElementById('tabSignIn').classList.toggle('active', tab === 'signin');
+    document.getElementById('tabSignUp').classList.toggle('active', tab === 'signup');
+    document.getElementById('formSignIn').classList.toggle('active', tab === 'signin');
+    document.getElementById('formSignUp').classList.toggle('active', tab === 'signup');
+    clearMsg();
+  }
+
+  /* ── MESSAGES ── */
+  function showMsg(text, type) {
+    const el = document.getElementById('authMsg');
+    document.getElementById('authMsgText').textContent = text;
+    document.getElementById('authMsgIcon').textContent = type === 'error' ? '⚠️' : '✅';
+    el.className = 'auth-msg ' + type;
+  }
+  function clearMsg() {
+    document.getElementById('authMsg').className = 'auth-msg';
+  }
+
+  /* ── LOADING STATE ── */
+  function setLoading(btnId, spinId, lblId, loading, label) {
+    document.getElementById(btnId).disabled = loading;
+    document.getElementById(spinId).style.display = loading ? 'block' : 'none';
+    document.getElementById(lblId).textContent = loading ? 'Please wait...' : label;
+  }
+
+  /* ── PASSWORD TOGGLE ── */
+  function togglePass(inputId, btn) {
+    const inp = document.getElementById(inputId);
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+  }
+
+  /* ── PASSWORD STRENGTH ── */
+  function checkStrength(val) {
+    const fill = document.getElementById('strengthFill');
+    const label = document.getElementById('strengthLabel');
+    if (!val) { fill.style.width='0%'; label.textContent=''; return; }
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const levels = [
+      { pct:'25%', color:'#d32f2f', text:'Weak' },
+      { pct:'50%', color:'#f57c00', text:'Fair' },
+      { pct:'75%', color:'#fbc02d', text:'Good' },
+      { pct:'100%', color:'#2e7d32', text:'Strong' }
+    ];
+    const l = levels[score - 1] || levels[0];
+    fill.style.width = l.pct;
+    fill.style.background = l.color;
+    label.textContent = l.text;
+    label.style.color = l.color;
+  }
+
+  /* ── FIREBASE ERROR MESSAGES ── */
+  function friendlyError(code) {
+    const map = {
+      'auth/user-not-found': 'No account found with this email.',
+      'auth/wrong-password': 'Incorrect password. Please try again.',
+      'auth/invalid-credential': 'Invalid email or password.',
+      'auth/email-already-in-use': 'This email is already registered. Please sign in.',
+      'auth/weak-password': 'Password must be at least 6 characters.',
+      'auth/invalid-email': 'Please enter a valid email address.',
+      'auth/too-many-requests': 'Too many attempts. Please wait a moment.',
+      'auth/network-request-failed': 'Network error. Check your connection.',
+      'auth/popup-closed-by-user': 'Google sign-in was cancelled.',
+    };
+    return map[code] || 'Something went wrong. Please try again.';
+  }
+
+  /* ── SIGN IN ── */
+  async function handleSignIn(e) {
+    e.preventDefault();
+    clearMsg();
+    const email = document.getElementById('siEmail').value.trim();
+    const pass = document.getElementById('siPassword').value;
+    if (!email || !pass) { showMsg('Please fill in all fields.', 'error'); return; }
+
+    setLoading('btnSignIn','spinSignIn','lblSignIn', true, 'Sign In →');
+    try {
+      const fns = window._fbFns;
+      const auth = window._fbAuth;
+      await fns.signInWithEmailAndPassword(auth, email, pass);
+      showMsg('Welcome back! Redirecting...', 'success');
+    } catch(err) {
+      showMsg(friendlyError(err.code), 'error');
+      setLoading('btnSignIn','spinSignIn','lblSignIn', false, 'Sign In →');
+    }
+  }
+
+  /* ── SIGN UP ── */
+  async function handleSignUp(e) {
+    e.preventDefault();
+    clearMsg();
+    const name = document.getElementById('suName').value.trim();
+    const email = document.getElementById('suEmail').value.trim();
+    const pass = document.getElementById('suPassword').value;
+    const confirm = document.getElementById('suConfirm').value;
+
+    if (!name || !email || !pass || !confirm) { showMsg('Please fill in all fields.', 'error'); return; }
+    if (pass !== confirm) { showMsg('Passwords do not match.', 'error'); return; }
+    if (pass.length < 6) { showMsg('Password must be at least 6 characters.', 'error'); return; }
+
+    setLoading('btnSignUp','spinSignUp','lblSignUp', true, 'Create Account →');
+    try {
+      const fns = window._fbFns;
+      const auth = window._fbAuth;
+      const cred = await fns.createUserWithEmailAndPassword(auth, email, pass);
+      await fns.updateProfile(cred.user, { displayName: name });
+      showMsg('Account created! Redirecting...', 'success');
+    } catch(err) {
+      showMsg(friendlyError(err.code), 'error');
+      setLoading('btnSignUp','spinSignUp','lblSignUp', false, 'Create Account →');
+    }
+  }
+
+  /* ── GOOGLE SIGN IN ── */
+  async function handleGoogleSignIn() {
+    clearMsg();
+    try {
+      const fns = window._fbFns;
+      const auth = window._fbAuth;
+      const provider = window._fbProvider;
+      await fns.signInWithPopup(auth, provider);
+      showMsg('Signed in with Google! Redirecting...', 'success');
+    } catch(err) {
+      showMsg(friendlyError(err.code), 'error');
+    }
+  }
+
+  /* ── FORGOT PASSWORD ── */
+  async function handleForgotPassword() {
+    const email = document.getElementById('siEmail').value.trim();
+    if (!email) { showMsg('Enter your email address first.', 'error'); return; }
+    try {
+      const fns = window._fbFns;
+      const auth = window._fbAuth;
+      await fns.sendPasswordResetEmail(auth, email);
+      showMsg('Password reset email sent! Check your inbox.', 'success');
+    } catch(err) {
+      showMsg(friendlyError(err.code), 'error');
+    }
+  }
+</script>
+
+</body>
+</html>

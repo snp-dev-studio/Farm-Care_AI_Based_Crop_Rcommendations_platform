@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Market Price Tracker — Farm-Care AI</title>
+<link rel="icon" href="logofcare1.jpeg" type="image/jpeg"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#f4f8f0;--bg2:#eaf3e3;--card:rgba(255,255,255,0.92);--card-border:rgba(45,106,45,0.18);--text:#1a3a1a;--text2:#3a5a3a;--muted:#7a9a7a;--primary:#2d6a2d;--gold:#c8920a;--gold-light:#f0b930;--shadow:rgba(45,106,45,0.12);--nav-bg:rgba(244,248,240,0.92);--badge-bg:rgba(45,106,45,0.08);--input-bg:#fff;--input-border:rgba(45,106,45,0.25);--transition:0.3s cubic-bezier(.4,0,.2,1);}
+[data-theme="dark"]{--bg:#0a140a;--bg2:#0f1f0f;--card:rgba(15,30,15,0.92);--card-border:rgba(255,215,0,0.15);--text:#e8f5e9;--text2:#a8d5a8;--muted:#6a9a6a;--primary:#4caf50;--gold:#ffd700;--gold-light:#ffe066;--shadow:rgba(0,0,0,0.4);--nav-bg:rgba(10,20,10,0.95);--badge-bg:rgba(255,215,0,0.08);--input-bg:rgba(20,40,20,0.9);--input-border:rgba(255,215,0,0.2);}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background var(--transition),color var(--transition);}
+h1,h2,h3{font-family:'Cormorant Garamond',serif;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-thumb{background:var(--primary);border-radius:3px;}
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;height:64px;background:var(--nav-bg);backdrop-filter:blur(18px);border-bottom:1px solid var(--card-border);}
+.nav-logo{display:flex;align-items:center;gap:0.6rem;text-decoration:none;}.nav-logo img{height:36px;width:36px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);}
+.nav-brand{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:700;color:var(--primary);}.nav-brand span{color:var(--gold);}
+.nav-right{display:flex;align-items:center;gap:0.6rem;}
+.back-btn{display:flex;align-items:center;gap:0.4rem;color:var(--text2);text-decoration:none;font-size:0.82rem;padding:0.3rem 0.85rem;border:1px solid var(--card-border);border-radius:16px;transition:all 0.2s;}.back-btn:hover{border-color:var(--primary);color:var(--primary);}
+.lang-wrap{position:relative;}.lang-btn{display:flex;align-items:center;gap:0.3rem;background:var(--badge-bg);border:1px solid var(--card-border);border-radius:16px;padding:0.28rem 0.7rem;cursor:pointer;font-size:0.75rem;color:var(--text2);}.lang-btn:hover{border-color:var(--gold);color:var(--gold);}
+.lang-dropdown{position:absolute;top:42px;right:0;background:var(--card);backdrop-filter:blur(20px);border:1px solid var(--card-border);border-radius:12px;overflow:hidden;min-width:130px;box-shadow:0 12px 40px var(--shadow);display:none;z-index:2000;}.lang-dropdown.open{display:block;}
+.lang-option{padding:0.55rem 1rem;cursor:pointer;font-size:0.82rem;color:var(--text2);transition:background 0.2s;display:flex;align-items:center;gap:0.4rem;}.lang-option:hover{background:var(--badge-bg);color:var(--primary);}.lang-option.active{color:var(--gold);font-weight:600;}
+.theme-toggle{width:42px;height:24px;background:var(--card);border:1px solid var(--card-border);border-radius:12px;cursor:pointer;position:relative;display:flex;align-items:center;}.toggle-knob{position:absolute;left:3px;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--primary));transition:transform 0.3s;display:flex;align-items:center;justify-content:center;font-size:10px;}[data-theme="dark"] .toggle-knob{transform:translateX(18px);}
+.signout-btn{background:none;border:1px solid var(--card-border);color:var(--text2);border-radius:16px;padding:0.3rem 0.85rem;font-size:0.78rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;}.signout-btn:hover{border-color:#d32f2f;color:#d32f2f;}
+.page-wrap{padding-top:84px;padding-bottom:3rem;max-width:1000px;margin:0 auto;padding-left:1.5rem;padding-right:1.5rem;}
+.page-header{display:flex;align-items:center;gap:1rem;margin-bottom:0.5rem;}.page-header-icon{font-size:2.2rem;}
+.page-title{font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:700;color:var(--text);}.page-title em{color:var(--primary);font-style:italic;}
+.page-sub{color:var(--muted);font-size:0.9rem;margin-bottom:2rem;}
+.form-card{background:var(--card);border:1px solid var(--card-border);border-radius:20px;padding:1.75rem;backdrop-filter:blur(12px);margin-bottom:1.5rem;}
+.form-row{display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;}
+.form-group{display:flex;flex-direction:column;gap:0.3rem;flex:1;min-width:160px;}
+.form-label{font-size:0.76rem;font-weight:600;color:var(--text2);letter-spacing:0.03em;}
+.form-select,.form-input{width:100%;padding:0.65rem 0.9rem;background:var(--input-bg);border:1.5px solid var(--input-border);border-radius:10px;color:var(--text);font-size:0.88rem;font-family:'DM Sans',sans-serif;transition:border-color 0.25s;outline:none;}.form-select:focus,.form-input:focus{border-color:var(--primary);}
+.form-select{appearance:none;cursor:pointer;}.form-input::placeholder{color:var(--muted);}
+.btn-row{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.25rem;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;padding:0.7rem 1.5rem;border:none;border-radius:50px;font-size:0.9rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.3s;}
+.btn-primary{background:linear-gradient(135deg,var(--primary),#1a5a1a);color:#fff;box-shadow:0 4px 16px var(--shadow);}.btn-primary:hover:not(:disabled){transform:translateY(-2px);}
+.btn:disabled{opacity:0.6;cursor:not-allowed;}
+.spinner-inline{width:16px;height:16px;border:2px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;display:none;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.results-wrap{display:none;}.results-wrap.show{display:block;animation:fadeUp 0.4s ease;}
+.result-actions{display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1.25rem;}
+.btn-action{display:inline-flex;align-items:center;gap:0.4rem;padding:0.5rem 1.1rem;border-radius:50px;font-size:0.82rem;font-weight:600;cursor:pointer;border:1px solid var(--card-border);background:var(--badge-bg);color:var(--text2);font-family:'DM Sans',sans-serif;transition:all 0.25s;}.btn-action:hover{border-color:var(--primary);color:var(--primary);}
+.btn-action.speaking{background:var(--gold);color:#fff;border-color:var(--gold);}
+.market-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.25rem;margin-bottom:1.5rem;}
+.market-card{background:var(--card);border:1px solid var(--card-border);border-radius:18px;padding:1.4rem;position:relative;overflow:hidden;}
+.market-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--primary),var(--gold));}
+.market-emoji{font-size:2rem;margin-bottom:0.6rem;}
+.market-crop{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:700;color:var(--text);}
+.market-variety{font-size:0.78rem;color:var(--muted);margin-bottom:0.75rem;}
+.market-price-main{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:var(--primary);}
+.market-unit{font-size:0.75rem;color:var(--muted);}
+.market-range{display:flex;gap:0.5rem;margin-top:0.4rem;font-size:0.8rem;}
+.market-low{color:#d32f2f;}.market-high{color:#2e7d32;}
+.market-msp{font-size:0.78rem;color:var(--gold);font-weight:600;margin-top:0.4rem;}
+.market-trend{display:inline-flex;align-items:center;gap:0.3rem;font-size:0.75rem;font-weight:600;padding:0.18rem 0.6rem;border-radius:8px;margin-top:0.6rem;}
+.trend-up{background:rgba(46,125,50,0.12);color:#2e7d32;}.trend-down{background:rgba(211,47,47,0.1);color:#d32f2f;}.trend-stable{background:rgba(245,124,0,0.1);color:#e65100;}
+.market-market{font-size:0.72rem;color:var(--muted);margin-top:0.3rem;}
+.advice-box{background:var(--card);border:1px solid var(--card-border);border-radius:18px;padding:1.5rem;border-left:4px solid var(--gold);}
+.advice-title{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:0.75rem;}
+.advice-text{font-size:0.88rem;color:var(--text2);line-height:1.7;white-space:pre-wrap;}
+.data-note{font-size:0.72rem;color:var(--muted);font-style:italic;margin-top:0.5rem;text-align:right;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+.toast{position:fixed;bottom:2rem;right:2rem;z-index:9999;padding:0.85rem 1.4rem;border-radius:14px;font-size:0.88rem;font-weight:500;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,0.25);transform:translateY(20px);opacity:0;transition:all 0.35s;pointer-events:none;}
+.toast.show{transform:translateY(0);opacity:1;}.toast.success{background:linear-gradient(135deg,#2e7d32,#1b5e20);}.toast.error{background:linear-gradient(135deg,#c62828,#b71c1c);}.toast.info{background:linear-gradient(135deg,#1565c0,#0d47a1);}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="dashboard.html"><img src="logofcare1.jpeg" alt="" onerror="this.style.display='none'"/><div class="nav-brand">Farm-Care <span>AI</span></div></a>
+  <div class="nav-right">
+    <a class="back-btn" href="dashboard.html">← Back</a>
+    <div class="lang-wrap"><button class="lang-btn" onclick="toggleLang(event)">🌐 <span id="currentLang">EN</span> ▾</button>
+      <div class="lang-dropdown" id="langDropdown">
+        <div class="lang-option active" onclick="setLang('en')">🇬🇧 English</div>
+        <div class="lang-option" onclick="setLang('kn')">🇮🇳 ಕನ್ನಡ</div>
+        <div class="lang-option" onclick="setLang('hi')">🇮🇳 हिंदी</div>
+      </div>
+    </div>
+    <div class="theme-toggle" onclick="toggleTheme()"><div class="toggle-knob" id="themeKnob">☀️</div></div>
+    <button class="signout-btn" onclick="doSignOut()">Sign Out</button>
+  </div>
+</nav>
+<div class="page-wrap">
+  <div class="page-header"><div class="page-header-icon">🏪</div><h1 class="page-title">Market Price <em>Tracker</em></h1></div>
+  <p class="page-sub">AI-powered mandi price intelligence — know when to sell for maximum profit</p>
+  <div class="form-card">
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">State / Region</label>
+        <select class="form-select" id="stateSelect">
+          <option value="Karnataka">Karnataka</option><option value="Maharashtra">Maharashtra</option><option value="Punjab">Punjab</option><option value="Uttar Pradesh">Uttar Pradesh</option><option value="Andhra Pradesh">Andhra Pradesh</option><option value="Tamil Nadu">Tamil Nadu</option><option value="Kerala">Kerala</option><option value="Rajasthan">Rajasthan</option><option value="Gujarat">Gujarat</option><option value="Madhya Pradesh">Madhya Pradesh</option><option value="Haryana">Haryana</option><option value="West Bengal">West Bengal</option><option value="Telangana">Telangana</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Select Crops (comma-separated)</label>
+        <input class="form-input" type="text" id="cropsInput" placeholder="e.g. Rice, Wheat, Tomato" value="Rice, Wheat, Tomato, Onion, Cotton"/>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="getMarketPrices()" id="mainBtn">
+        <div class="spinner-inline" id="btnSpinner"></div>
+        <span id="btnLabel">📊 Get Market Prices</span>
+      </button>
+    </div>
+  </div>
+  <div class="results-wrap" id="resultsWrap">
+    <div class="result-actions">
+      <button class="btn-action" id="voiceBtn" onclick="toggleVoice()">🔊 Voice Output</button>
+      <button class="btn-action" onclick="downloadPDF()">📄 Download PDF</button>
+    </div>
+    <div class="market-grid" id="marketGrid"></div>
+    <div class="advice-box" id="adviceBox" style="display:none;margin-top:1.25rem;">
+      <div class="advice-title">📈 Selling Strategy & Market Insights</div>
+      <div class="advice-text" id="adviceText"></div>
+      <div class="data-note">* Prices are AI-estimated based on current market trends. Verify with local mandi before selling.</div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+const app = initializeApp({apiKey:"AIzaSyBSp8Tu3XBfs4rdb0J-34vkPoZYfu55lVM",authDomain:"farm-care-ai-a394f.firebaseapp.com",projectId:"farm-care-ai-a394f",storageBucket:"farm-care-ai-a394f.firebasestorage.app",messagingSenderId:"199628019917",appId:"1:199628019917:web:5040766f4ac03b2baef184"});
+const auth = getAuth(app);
+onAuthStateChanged(auth, u => { if(!u){window.location.href='auth.html';return;} window._uid=u.uid; });
+window.doSignOut = async () => { await signOut(auth); window.location.href='index.html'; };
+</script>
+<script>
+const GROQ_KEY   = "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";
+const GROQ_URL   = "https://api.groq.com/openai/v1/chat/completions";
+const GROQ_MODEL = "llama-3.3-70b-versatile";
+
+const SUPA_URL = "https://tgappppkhmkrwvpnlnrb.supabase.co";
+const SUPA_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRnYXBwcHBraG1rcnd2cG5sbnJiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwMTA3NzUsImV4cCI6MjA5MjU4Njc3NX0.UR3f5HuTv8OHZj25YvyuU5xQbinSF5zyEQwADuddq-E";
+let lastResult=''; let isSpeaking=false;
+
+const CROP_EMOJI={rice:'🌾',wheat:'🌾',maize:'🌽',cotton:'☁️',sugarcane:'🎋',soybean:'🫘',groundnut:'🥜',tomato:'🍅',potato:'🥔',onion:'🧅',banana:'🍌',mango:'🥭',default:'🌱'};
+function getEmoji(n){const k=n.toLowerCase();for(const[key,val] of Object.entries(CROP_EMOJI)){if(k.includes(key))return val;}return CROP_EMOJI.default;}
+const today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+
+async function getMarketPrices(){
+  const state=document.getElementById('stateSelect').value;
+  const crops=document.getElementById('cropsInput').value.split(',').map(c=>c.trim()).filter(Boolean);
+  if(!crops.length){showToast('Enter at least one crop','error');return;}
+  setLoading(true);
+  const lang=localStorage.getItem('fcLang')||'en';
+  const langNote=lang==='kn'?'Respond in Kannada.':lang==='hi'?'Respond in Hindi.':'Respond in English.';
+
+  const prompt=`You are an Indian agricultural market expert. Provide realistic current mandi (wholesale market) prices for these crops in ${state}, India as of ${today}.
+
+Crops: ${crops.join(', ')}
+
+Use your knowledge of Indian agricultural market prices. Prices should be realistic for the current season in ${state}.
+
+Respond ONLY with valid JSON and absolutely nothing else — no markdown, no explanation, no code fences:
+{
+  "prices": [
+    {
+      "crop": "Crop Name",
+      "variety": "Common variety name",
+      "modal_price": 2500,
+      "min_price": 2200,
+      "max_price": 2800,
+      "msp": 2183,
+      "unit": "per quintal",
+      "trend": "Rising",
+      "trend_pct": "+5%",
+      "best_mandi": "Nearest mandi name in ${state}",
+      "best_time": "Best time to sell e.g. Next 2 weeks"
+    }
+  ],
+  "market_summary": "Overall market analysis and selling strategy for farmers in ${state}",
+  "best_crop_to_sell": "Which crop has best price now and why"
+}
+${langNote}`;
+
+  try{
+    const res = await fetch(GROQ_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${GROQ_KEY}`
+      },
+      body: JSON.stringify({
+        model: GROQ_MODEL,
+        messages: [{ role: 'user', content: prompt }],
+        max_tokens: 2000,
+        temperature: 0.5
+      })
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error?.message || 'Groq API error');
+    let raw = data.choices[0].message.content.trim().replace(/```json/g,'').replace(/```/g,'').trim();
+    const parsed = JSON.parse(raw);
+    displayMarket(parsed);
+    if(window._uid){
+      try{await fetch(`${SUPA_URL}/rest/v1/scan_history`,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPA_KEY,'Authorization':`Bearer ${SUPA_KEY}`,'Prefer':'return=minimal'},body:JSON.stringify({user_id:window._uid,feature:'market',input_data:{state,crops},result_data:parsed})});}catch(e){}
+    }
+  }catch(e){showToast('Error: '+e.message,'error');console.error(e);}
+  setLoading(false);
+}
+
+function displayMarket(data){
+  document.getElementById('marketGrid').innerHTML=data.prices.map(p=>`
+    <div class="market-card">
+      <div class="market-emoji">${getEmoji(p.crop)}</div>
+      <div class="market-crop">${p.crop}</div>
+      <div class="market-variety">${p.variety||'Standard variety'}</div>
+      <div class="market-price-main">₹${p.modal_price?.toLocaleString('en-IN')}</div>
+      <div class="market-unit">${p.unit}</div>
+      <div class="market-range">
+        <span class="market-low">↓ ₹${p.min_price?.toLocaleString('en-IN')}</span>
+        <span>|</span>
+        <span class="market-high">↑ ₹${p.max_price?.toLocaleString('en-IN')}</span>
+      </div>
+      ${p.msp?`<div class="market-msp">MSP: ₹${p.msp?.toLocaleString('en-IN')}</div>`:''}
+      <div class="market-trend ${p.trend==='Rising'?'trend-up':p.trend==='Falling'?'trend-down':'trend-stable'}">${p.trend==='Rising'?'↑':p.trend==='Falling'?'↓':'→'} ${p.trend} ${p.trend_pct||''}</div>
+      <div class="market-market">📍 ${p.best_mandi} | 🕒 ${p.best_time}</div>
+    </div>`).join('');
+  document.getElementById('adviceText').textContent=`${data.market_summary}\n\n⭐ Best crop to sell now: ${data.best_crop_to_sell}`;
+  document.getElementById('adviceBox').style.display='block';
+  document.getElementById('resultsWrap').classList.add('show');
+  lastResult=`Market Prices for ${document.getElementById('stateSelect').value}:\n${data.prices.map(p=>`${p.crop}: ₹${p.modal_price} per quintal (${p.trend})`).join('\n')}\n\nStrategy: ${data.market_summary}`;
+  document.getElementById('resultsWrap').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function toggleVoice(){const btn=document.getElementById('voiceBtn');if(isSpeaking){window.speechSynthesis.cancel();isSpeaking=false;btn.textContent='🔊 Voice Output';btn.classList.remove('speaking');return;}if(!lastResult){showToast('No data','error');return;}const utt=new SpeechSynthesisUtterance(lastResult);utt.rate=0.92;const voices=window.speechSynthesis.getVoices();const male=voices.find(v=>v.name.includes('David')||v.name.includes('Daniel'))||voices.find(v=>v.lang.startsWith('en'));if(male)utt.voice=male;isSpeaking=true;btn.textContent='⏹ Stop';btn.classList.add('speaking');utt.onend=()=>{isSpeaking=false;btn.textContent='🔊 Voice Output';btn.classList.remove('speaking');};window.speechSynthesis.speak(utt);}
+function downloadPDF(){if(!lastResult){showToast('No data','error');return;}const w=window.open('','_blank');w.document.write(`<!DOCTYPE html><html><head><title>Market Report</title><style>body{font-family:Georgia,serif;padding:40px;color:#1a3a1a;max-width:800px;margin:0 auto;}h1{color:#2d6a2d;border-bottom:3px solid #c8920a;padding-bottom:10px;}.footer{margin-top:40px;padding-top:15px;border-top:1px solid #ccc;color:#999;font-size:0.8rem;text-align:center;}</style></head><body><h1>🏪 Market Price Report — ${new Date().toLocaleDateString()}</h1>${document.getElementById('marketGrid').innerHTML}<p>${document.getElementById('adviceText').textContent}</p><div class="footer">Farm-Care AI</div></body></html>`);w.document.close();setTimeout(()=>w.print(),500);}
+function setLoading(on){document.getElementById('mainBtn').disabled=on;document.getElementById('btnSpinner').style.display=on?'block':'none';document.getElementById('btnLabel').textContent=on?'Fetching prices...':'📊 Get Market Prices';}
+function showToast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${type} show`;setTimeout(()=>t.classList.remove('show'),3500);}
+function toggleTheme(){const isDark=document.documentElement.getAttribute('data-theme')==='dark';document.documentElement.setAttribute('data-theme',isDark?'light':'dark');document.getElementById('themeKnob').textContent=isDark?'☀️':'🌙';localStorage.setItem('fcTheme',isDark?'light':'dark');}
+function toggleLang(e){e.stopPropagation();document.getElementById('langDropdown').classList.toggle('open');}
+function setLang(l){localStorage.setItem('fcLang',l);document.getElementById('currentLang').textContent=l.toUpperCase();document.querySelectorAll('.lang-option').forEach((o,i)=>o.classList.toggle('active',['en','kn','hi'][i]===l));document.getElementById('langDropdown').classList.remove('open');}
+document.addEventListener('click',()=>document.getElementById('langDropdown').classList.remove('open'));
+(function(){const s=localStorage.getItem('fcTheme')||'light';document.documentElement.setAttribute('data-theme',s);document.getElementById('themeKnob').textContent=s==='dark'?'🌙':'☀️';const l=localStorage.getItem('fcLang')||'en';document.getElementById('currentLang').textContent=l.toUpperCase();document.querySelectorAll('.lang-option').forEach((o,i)=>o.classList.toggle('active',['en','kn','hi'][i]===l));})();
+window.speechSynthesis&&window.speechSynthesis.addEventListener('voiceschanged',()=>{});
+</script>
+</body>
+</html>

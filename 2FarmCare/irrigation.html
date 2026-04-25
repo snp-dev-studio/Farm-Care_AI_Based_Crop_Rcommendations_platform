@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Smart Irrigation Advisor — Farm-Care AI</title>
+<link rel="icon" href="logofcare1.jpeg" type="image/jpeg"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#f4f8f0;--bg2:#eaf3e3;--card:rgba(255,255,255,0.92);--card-border:rgba(45,106,45,0.18);--text:#1a3a1a;--text2:#3a5a3a;--muted:#7a9a7a;--primary:#2d6a2d;--gold:#c8920a;--gold-light:#f0b930;--shadow:rgba(45,106,45,0.12);--nav-bg:rgba(244,248,240,0.92);--badge-bg:rgba(45,106,45,0.08);--input-bg:#fff;--input-border:rgba(45,106,45,0.25);--transition:0.3s cubic-bezier(.4,0,.2,1);}
+[data-theme="dark"]{--bg:#0a140a;--bg2:#0f1f0f;--card:rgba(15,30,15,0.92);--card-border:rgba(255,215,0,0.15);--text:#e8f5e9;--text2:#a8d5a8;--muted:#6a9a6a;--primary:#4caf50;--gold:#ffd700;--gold-light:#ffe066;--shadow:rgba(0,0,0,0.4);--nav-bg:rgba(10,20,10,0.95);--badge-bg:rgba(255,215,0,0.08);--input-bg:rgba(20,40,20,0.9);--input-border:rgba(255,215,0,0.2);}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background var(--transition),color var(--transition);}
+h1,h2,h3{font-family:'Cormorant Garamond',serif;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-thumb{background:var(--primary);border-radius:3px;}
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;height:64px;background:var(--nav-bg);backdrop-filter:blur(18px);border-bottom:1px solid var(--card-border);}
+.nav-logo{display:flex;align-items:center;gap:0.6rem;text-decoration:none;}.nav-logo img{height:36px;width:36px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);}
+.nav-brand{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:700;color:var(--primary);}.nav-brand span{color:var(--gold);}
+.nav-right{display:flex;align-items:center;gap:0.6rem;}
+.back-btn{display:flex;align-items:center;gap:0.4rem;color:var(--text2);text-decoration:none;font-size:0.82rem;padding:0.3rem 0.85rem;border:1px solid var(--card-border);border-radius:16px;transition:all 0.2s;}.back-btn:hover{border-color:var(--primary);color:var(--primary);}
+.lang-wrap{position:relative;}.lang-btn{display:flex;align-items:center;gap:0.3rem;background:var(--badge-bg);border:1px solid var(--card-border);border-radius:16px;padding:0.28rem 0.7rem;cursor:pointer;font-size:0.75rem;color:var(--text2);}.lang-btn:hover{border-color:var(--gold);color:var(--gold);}
+.lang-dropdown{position:absolute;top:42px;right:0;background:var(--card);backdrop-filter:blur(20px);border:1px solid var(--card-border);border-radius:12px;overflow:hidden;min-width:130px;box-shadow:0 12px 40px var(--shadow);display:none;z-index:2000;}.lang-dropdown.open{display:block;}
+.lang-option{padding:0.55rem 1rem;cursor:pointer;font-size:0.82rem;color:var(--text2);transition:background 0.2s;display:flex;align-items:center;gap:0.4rem;}.lang-option:hover{background:var(--badge-bg);color:var(--primary);}.lang-option.active{color:var(--gold);font-weight:600;}
+.theme-toggle{width:42px;height:24px;background:var(--card);border:1px solid var(--card-border);border-radius:12px;cursor:pointer;position:relative;display:flex;align-items:center;}.toggle-knob{position:absolute;left:3px;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--primary));transition:transform 0.3s;display:flex;align-items:center;justify-content:center;font-size:10px;}[data-theme="dark"] .toggle-knob{transform:translateX(18px);}
+.signout-btn{background:none;border:1px solid var(--card-border);color:var(--text2);border-radius:16px;padding:0.3rem 0.85rem;font-size:0.78rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;}.signout-btn:hover{border-color:#d32f2f;color:#d32f2f;}
+.page-wrap{padding-top:84px;padding-bottom:3rem;max-width:900px;margin:0 auto;padding-left:1.5rem;padding-right:1.5rem;}
+.page-header{display:flex;align-items:center;gap:1rem;margin-bottom:0.5rem;}.page-header-icon{font-size:2.2rem;}
+.page-title{font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:700;color:var(--text);}.page-title em{color:var(--primary);font-style:italic;}
+.page-sub{color:var(--muted);font-size:0.9rem;margin-bottom:2rem;}
+.form-card{background:var(--card);border:1px solid var(--card-border);border-radius:20px;padding:1.75rem;backdrop-filter:blur(12px);margin-bottom:1.5rem;}
+.form-section-title{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:1.2rem;}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1rem;}
+.form-group{display:flex;flex-direction:column;gap:0.3rem;}
+.form-label{font-size:0.76rem;font-weight:600;color:var(--text2);letter-spacing:0.03em;}
+.form-input,.form-select{width:100%;padding:0.65rem 0.9rem;background:var(--input-bg);border:1.5px solid var(--input-border);border-radius:10px;color:var(--text);font-size:0.88rem;font-family:'DM Sans',sans-serif;transition:border-color 0.25s;outline:none;}.form-input:focus,.form-select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(45,106,45,0.1);}
+.form-input::placeholder{color:var(--muted);}.form-select{appearance:none;cursor:pointer;}
+.btn-row{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.25rem;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;padding:0.7rem 1.5rem;border:none;border-radius:50px;font-size:0.9rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.3s;}
+.btn-primary{background:linear-gradient(135deg,var(--primary),#1a5a1a);color:#fff;box-shadow:0 4px 16px var(--shadow);}.btn-primary:hover:not(:disabled){transform:translateY(-2px);}
+.btn-secondary{background:var(--badge-bg);border:1px solid var(--card-border);color:var(--text2);}.btn-secondary:hover{border-color:var(--primary);color:var(--primary);}
+.btn:disabled{opacity:0.6;cursor:not-allowed;}
+.spinner-inline{width:16px;height:16px;border:2px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;display:none;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.results-wrap{display:none;}.results-wrap.show{display:block;animation:fadeUp 0.4s ease;}
+.result-actions{display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1.25rem;}
+.btn-action{display:inline-flex;align-items:center;gap:0.4rem;padding:0.5rem 1.1rem;border-radius:50px;font-size:0.82rem;font-weight:600;cursor:pointer;border:1px solid var(--card-border);background:var(--badge-bg);color:var(--text2);font-family:'DM Sans',sans-serif;transition:all 0.25s;}.btn-action:hover{border-color:var(--primary);color:var(--primary);}
+.btn-action.speaking{background:var(--gold);color:#fff;border-color:var(--gold);}
+.water-gauge-wrap{background:var(--card);border:1px solid var(--card-border);border-radius:18px;padding:1.5rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:2rem;flex-wrap:wrap;}
+.gauge-circle{width:130px;height:130px;border-radius:50%;background:conic-gradient(#2196f3 0deg,rgba(45,106,45,0.1) 0deg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;position:relative;flex-shrink:0;}
+.gauge-num{font-size:2rem;font-weight:700;color:var(--primary);}
+.gauge-unit{font-size:0.7rem;color:var(--muted);}
+.gauge-info{flex:1;}
+.gauge-title{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:0.5rem;}
+.gauge-bars{display:flex;flex-direction:column;gap:0.5rem;margin-top:0.5rem;}
+.gauge-bar-row{display:flex;align-items:center;gap:0.75rem;}
+.gauge-bar-label{font-size:0.75rem;color:var(--muted);min-width:80px;}
+.gauge-bar-wrap{flex:1;height:8px;background:var(--card-border);border-radius:4px;overflow:hidden;}
+.gauge-bar-fill{height:100%;border-radius:4px;transition:width 1s ease;}
+.gauge-bar-val{font-size:0.75rem;font-weight:600;color:var(--text2);min-width:36px;text-align:right;}
+.schedule-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0.85rem;margin-bottom:1.25rem;}
+.schedule-card{background:var(--card);border:1px solid var(--card-border);border-radius:14px;padding:1rem;text-align:center;}
+.sc-day{font-size:0.78rem;font-weight:600;color:var(--muted);margin-bottom:0.35rem;}
+.sc-icon{font-size:1.8rem;margin:0.25rem 0;}
+.sc-amount{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:700;color:var(--primary);}
+.sc-time{font-size:0.7rem;color:var(--muted);margin-top:0.2rem;}
+.sc-badge{display:inline-block;font-size:0.62rem;font-weight:600;padding:0.15rem 0.45rem;border-radius:6px;margin-top:0.3rem;}
+.sc-high{background:rgba(33,150,243,0.12);color:#1565c0;}.sc-med{background:rgba(76,175,80,0.12);color:#2e7d32;}.sc-low{background:rgba(245,124,0,0.1);color:#e65100;}.sc-rest{background:var(--badge-bg);color:var(--muted);}
+.advice-box{background:var(--card);border:1px solid var(--card-border);border-radius:18px;padding:1.5rem;border-left:4px solid #2196f3;}
+.advice-title{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:0.75rem;}
+.advice-text{font-size:0.88rem;color:var(--text2);line-height:1.7;white-space:pre-wrap;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+.toast{position:fixed;bottom:2rem;right:2rem;z-index:9999;padding:0.85rem 1.4rem;border-radius:14px;font-size:0.88rem;font-weight:500;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,0.25);transform:translateY(20px);opacity:0;transition:all 0.35s;pointer-events:none;}
+.toast.show{transform:translateY(0);opacity:1;}.toast.success{background:linear-gradient(135deg,#2e7d32,#1b5e20);}.toast.error{background:linear-gradient(135deg,#c62828,#b71c1c);}.toast.info{background:linear-gradient(135deg,#1565c0,#0d47a1);}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="dashboard.html"><img src="logofcare1.jpeg" alt="" onerror="this.style.display='none'"/><div class="nav-brand">Farm-Care <span>AI</span></div></a>
+  <div class="nav-right">
+    <a class="back-btn" href="dashboard.html">← Back</a>
+    <div class="lang-wrap"><button class="lang-btn" onclick="toggleLang(event)">🌐 <span id="currentLang">EN</span> ▾</button>
+      <div class="lang-dropdown" id="langDropdown">
+        <div class="lang-option active" onclick="setLang('en')">🇬🇧 English</div>
+        <div class="lang-option" onclick="setLang('kn')">🇮🇳 ಕನ್ನಡ</div>
+        <div class="lang-option" onclick="setLang('hi')">🇮🇳 हिंदी</div>
+      </div>
+    </div>
+    <div class="theme-toggle" onclick="toggleTheme()"><div class="toggle-knob" id="themeKnob">☀️</div></div>
+    <button class="signout-btn" onclick="doSignOut()">Sign Out</button>
+  </div>
+</nav>
+<div class="page-wrap">
+  <div class="page-header"><div class="page-header-icon">💧</div><h1 class="page-title">Smart Irrigation <em>Advisor</em></h1></div>
+  <p class="page-sub">Personalized watering schedule based on your crop, soil, and live weather data</p>
+  <div class="form-card">
+    <div class="form-section-title">📋 Farm Details</div>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Crop Name</label>
+        <select class="form-select" id="cropName"><option value="">Select Crop</option><option>Rice</option><option>Wheat</option><option>Maize</option><option>Cotton</option><option>Sugarcane</option><option>Tomato</option><option>Potato</option><option>Onion</option><option>Groundnut</option><option>Soybean</option><option>Banana</option><option>Mango</option><option>Chickpea</option><option>Mustard</option><option>Sunflower</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Growth Stage</label>
+        <select class="form-select" id="growthStage"><option>Germination / Seedling</option><option>Vegetative Growth</option><option>Flowering</option><option>Grain Filling / Fruiting</option><option>Maturity / Pre-Harvest</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Soil Type</label>
+        <select class="form-select" id="soilType"><option>Loamy</option><option>Sandy</option><option>Clay</option><option>Silty</option><option>Black Cotton Soil</option><option>Red Soil</option><option>Alluvial</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Irrigation Method</label>
+        <select class="form-select" id="irrigMethod"><option>Drip Irrigation</option><option>Sprinkler</option><option>Flood / Surface</option><option>Furrow</option><option>Rainfed</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Farm Area (acres)</label>
+        <input class="form-input" type="number" id="area" placeholder="e.g. 2" min="0.1" step="0.5"/>
+      </div>
+      <div class="form-group"><label class="form-label">City (for weather)</label>
+        <input class="form-input" type="text" id="city" placeholder="e.g. Bangalore"/>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="getIrrigationPlan()" id="mainBtn">
+        <div class="spinner-inline" id="btnSpinner"></div>
+        <span id="btnLabel">💧 Get Irrigation Plan</span>
+      </button>
+      <button class="btn btn-secondary" onclick="autoLocateCity()">📍 Use My Location</button>
+    </div>
+  </div>
+  <div class="results-wrap" id="resultsWrap">
+    <div class="result-actions">
+      <button class="btn-action" id="voiceBtn" onclick="toggleVoice()">🔊 Voice Output</button>
+      <button class="btn-action" onclick="downloadPDF()">📄 Download PDF</button>
+    </div>
+    <div class="water-gauge-wrap" id="gaugeWrap">
+      <div class="gauge-circle" id="gaugeCircle">
+        <div class="gauge-num" id="gaugeNum">--</div>
+        <div class="gauge-unit">mm/week</div>
+      </div>
+      <div class="gauge-info">
+        <div class="gauge-title">Water Requirement Analysis</div>
+        <div class="gauge-bars">
+          <div class="gauge-bar-row"><div class="gauge-bar-label">Crop Need</div><div class="gauge-bar-wrap"><div class="gauge-bar-fill" id="bar1" style="background:#2196f3;width:0%;"></div></div><div class="gauge-bar-val" id="bv1">--</div></div>
+          <div class="gauge-bar-row"><div class="gauge-bar-label">Soil Retention</div><div class="gauge-bar-wrap"><div class="gauge-bar-fill" id="bar2" style="background:#4caf50;width:0%;"></div></div><div class="gauge-bar-val" id="bv2">--</div></div>
+          <div class="gauge-bar-row"><div class="gauge-bar-label">Rain Coverage</div><div class="gauge-bar-wrap"><div class="gauge-bar-fill" id="bar3" style="background:#ff9800;width:0%;"></div></div><div class="gauge-bar-val" id="bv3">--</div></div>
+        </div>
+      </div>
+    </div>
+    <div style="font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:1rem;">📅 7-Day Irrigation Schedule</div>
+    <div class="schedule-grid" id="scheduleGrid"></div>
+    <div class="advice-box">
+      <div class="advice-title">💡 Irrigation Tips & Best Practices</div>
+      <div class="advice-text" id="adviceText"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+const app = initializeApp({apiKey:"AIzaSyBSp8Tu3XBfs4rdb0J-34vkPoZYfu55lVM",authDomain:"farm-care-ai-a394f.firebaseapp.com",projectId:"farm-care-ai-a394f",storageBucket:"farm-care-ai-a394f.firebasestorage.app",messagingSenderId:"199628019917",appId:"1:199628019917:web:5040766f4ac03b2baef184"});
+const auth = getAuth(app);
+onAuthStateChanged(auth, u => { if(!u){window.location.href='auth.html';return;} window._uid=u.uid; });
+window.doSignOut = async () => { await signOut(auth); window.location.href='index.html'; };
+</script>
+<script>
+const GROQ_KEY   = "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";
+const GROQ_URL   = "https://api.groq.com/openai/v1/chat/completions";
+const GROQ_MODEL = "llama-3.3-70b-versatile";
+
+const WEATHER_KEY = "eac3bd3b1fc00fd760e1f7a1ca9bea6a";
+const SUPA_URL    = "https://tgappppkhmkrwvpnlnrb.supabase.co";
+const SUPA_KEY    = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRnYXBwcHBraG1rcnd2cG5sbnJiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwMTA3NzUsImV4cCI6MjA5MjU4Njc3NX0.UR3f5HuTv8OHZj25YvyuU5xQbinSF5zyEQwADuddq-E";
+let lastResult=''; let isSpeaking=false;
+
+async function getIrrigationPlan(){
+  const crop=document.getElementById('cropName').value;
+  const stage=document.getElementById('growthStage').value;
+  const soil=document.getElementById('soilType').value;
+  const method=document.getElementById('irrigMethod').value;
+  const area=document.getElementById('area').value||'1';
+  const city=document.getElementById('city').value||'India';
+  if(!crop){showToast('Please select a crop','error');return;}
+  setLoading(true);
+
+  let wxInfo='Weather: Not available';
+  try{
+    const r=await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${WEATHER_KEY}&units=metric`);
+    if(r.ok){const d=await r.json();wxInfo=`Weather: ${d.weather[0].description}, Temp: ${Math.round(d.main.temp)}°C, Humidity: ${d.main.humidity}%, Recent rain: ${d.rain?.['1h']||0}mm`;}
+  }catch(e){}
+
+  const lang=localStorage.getItem('fcLang')||'en';
+  const langNote=lang==='kn'?'Respond in Kannada.':lang==='hi'?'Respond in Hindi.':'Respond in English.';
+
+  const prompt=`You are an irrigation expert. Create a detailed 7-day irrigation schedule.
+
+Crop: ${crop}, Stage: ${stage}, Soil: ${soil}, Method: ${method}, Area: ${area} acres, Location: ${city}
+${wxInfo}
+
+Respond ONLY with valid JSON and absolutely nothing else — no markdown, no explanation, no code fences:
+{
+  "water_need_mm_week": 45,
+  "crop_need_pct": 80,
+  "soil_retention_pct": 60,
+  "rain_coverage_pct": 20,
+  "schedule": [
+    {"day":"Monday","water":"Yes","amount_mm":12,"time":"6:00 AM","duration":"45 min","intensity":"High","note":"Critical irrigation day"},
+    {"day":"Tuesday","water":"No","amount_mm":0,"time":"-","duration":"Rest day","intensity":"Rest","note":"Soil recovery"},
+    {"day":"Wednesday","water":"Yes","amount_mm":10,"time":"6:00 AM","duration":"35 min","intensity":"Medium","note":""},
+    {"day":"Thursday","water":"Yes","amount_mm":8,"time":"5:30 AM","duration":"30 min","intensity":"Low","note":""},
+    {"day":"Friday","water":"No","amount_mm":0,"time":"-","duration":"Rest day","intensity":"Rest","note":""},
+    {"day":"Saturday","water":"Yes","amount_mm":12,"time":"6:00 AM","duration":"45 min","intensity":"High","note":""},
+    {"day":"Sunday","water":"No","amount_mm":0,"time":"-","duration":"Rest day","intensity":"Rest","note":""}
+  ],
+  "tips": "Detailed irrigation tips including best time, signs of over/under watering, water saving techniques for ${method}"
+}
+${langNote}`;
+
+  try{
+    const res = await fetch(GROQ_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${GROQ_KEY}`
+      },
+      body: JSON.stringify({
+        model: GROQ_MODEL,
+        messages: [{ role: 'user', content: prompt }],
+        max_tokens: 2000,
+        temperature: 0.6
+      })
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error?.message || 'Groq API error');
+    let raw = data.choices[0].message.content.trim().replace(/```json/g,'').replace(/```/g,'').trim();
+    const parsed = JSON.parse(raw);
+    displayResults(parsed, crop);
+    if(window._uid){
+      try{await fetch(`${SUPA_URL}/rest/v1/scan_history`,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPA_KEY,'Authorization':`Bearer ${SUPA_KEY}`,'Prefer':'return=minimal'},body:JSON.stringify({user_id:window._uid,feature:'irrigation',input_data:{crop,stage,soil,method,area,city},result_data:parsed})});}catch(e){}
+    }
+  }catch(e){showToast('Error: '+e.message,'error');console.error(e);}
+  setLoading(false);
+}
+
+function displayResults(d,crop){
+  document.getElementById('gaugeNum').textContent=d.water_need_mm_week;
+  setTimeout(()=>{
+    const angle=Math.min(360,(d.water_need_mm_week/100)*360);
+    document.getElementById('gaugeCircle').style.background=`conic-gradient(#2196f3 ${angle}deg, var(--card-border) ${angle}deg)`;
+    document.getElementById('bar1').style.width=d.crop_need_pct+'%';document.getElementById('bv1').textContent=d.crop_need_pct+'%';
+    document.getElementById('bar2').style.width=d.soil_retention_pct+'%';document.getElementById('bv2').textContent=d.soil_retention_pct+'%';
+    document.getElementById('bar3').style.width=d.rain_coverage_pct+'%';document.getElementById('bv3').textContent=d.rain_coverage_pct+'%';
+  },100);
+  const intensityClass={High:'sc-high',Medium:'sc-med',Low:'sc-low',Rest:'sc-rest'};
+  document.getElementById('scheduleGrid').innerHTML=d.schedule.map(s=>`
+    <div class="schedule-card">
+      <div class="sc-day">${s.day}</div>
+      <div class="sc-icon">${s.water==='Yes'?'💧':'☀️'}</div>
+      <div class="sc-amount">${s.amount_mm>0?s.amount_mm+'mm':'Rest'}</div>
+      <div class="sc-time">${s.time!=='-'?s.time:s.duration}</div>
+      <div class="sc-badge ${intensityClass[s.intensity]||'sc-rest'}">${s.intensity}</div>
+    </div>`).join('');
+  document.getElementById('adviceText').textContent=d.tips;
+  document.getElementById('resultsWrap').classList.add('show');
+  lastResult=`Irrigation Plan for ${crop}:\nWeekly water need: ${d.water_need_mm_week}mm\n${d.schedule.map(s=>`${s.day}: ${s.water==='Yes'?s.amount_mm+'mm at '+s.time:'Rest day'}`).join('\n')}\n\nTips: ${d.tips}`;
+  document.getElementById('resultsWrap').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function autoLocateCity(){
+  if(!navigator.geolocation){showToast('Geolocation not supported','error');return;}
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    try{
+      const r=await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}&appid=${WEATHER_KEY}&units=metric`);
+      const d=await r.json();
+      document.getElementById('city').value=d.name;
+      showToast(`Location set to ${d.name}`,'success');
+    }catch(e){showToast('Location error','error');}
+  },()=>showToast('Location denied','error'));
+}
+
+function toggleVoice(){const btn=document.getElementById('voiceBtn');if(isSpeaking){window.speechSynthesis.cancel();isSpeaking=false;btn.textContent='🔊 Voice Output';btn.classList.remove('speaking');return;}if(!lastResult){showToast('No results','error');return;}const utt=new SpeechSynthesisUtterance(lastResult);utt.rate=0.92;const voices=window.speechSynthesis.getVoices();const male=voices.find(v=>v.name.includes('David')||v.name.includes('Daniel'))||voices.find(v=>v.lang.startsWith('en'));if(male)utt.voice=male;isSpeaking=true;btn.textContent='⏹ Stop';btn.classList.add('speaking');utt.onend=()=>{isSpeaking=false;btn.textContent='🔊 Voice Output';btn.classList.remove('speaking');};window.speechSynthesis.speak(utt);}
+function downloadPDF(){if(!lastResult){showToast('No data','error');return;}const w=window.open('','_blank');w.document.write(`<!DOCTYPE html><html><head><title>Irrigation Plan</title><style>body{font-family:Georgia,serif;padding:40px;color:#1a3a1a;max-width:800px;margin:0 auto;}h1{color:#2d6a2d;border-bottom:3px solid #c8920a;padding-bottom:10px;}.footer{margin-top:40px;padding-top:15px;border-top:1px solid #ccc;color:#999;font-size:0.8rem;text-align:center;}</style></head><body><h1>💧 Irrigation Plan Report — ${new Date().toLocaleDateString()}</h1><pre>${lastResult}</pre><div class="footer">Farm-Care AI</div></body></html>`);w.document.close();setTimeout(()=>w.print(),500);}
+function setLoading(on){document.getElementById('mainBtn').disabled=on;document.getElementById('btnSpinner').style.display=on?'block':'none';document.getElementById('btnLabel').textContent=on?'Calculating...':'💧 Get Irrigation Plan';}
+function showToast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${type} show`;setTimeout(()=>t.classList.remove('show'),3500);}
+function toggleTheme(){const isDark=document.documentElement.getAttribute('data-theme')==='dark';document.documentElement.setAttribute('data-theme',isDark?'light':'dark');document.getElementById('themeKnob').textContent=isDark?'☀️':'🌙';localStorage.setItem('fcTheme',isDark?'light':'dark');}
+function toggleLang(e){e.stopPropagation();document.getElementById('langDropdown').classList.toggle('open');}
+function setLang(l){localStorage.setItem('fcLang',l);document.getElementById('currentLang').textContent=l.toUpperCase();document.querySelectorAll('.lang-option').forEach((o,i)=>o.classList.toggle('active',['en','kn','hi'][i]===l));document.getElementById('langDropdown').classList.remove('open');}
+document.addEventListener('click',()=>document.getElementById('langDropdown').classList.remove('open'));
+(function(){const s=localStorage.getItem('fcTheme')||'light';document.documentElement.setAttribute('data-theme',s);document.getElementById('themeKnob').textContent=s==='dark'?'🌙':'☀️';const l=localStorage.getItem('fcLang')||'en';document.getElementById('currentLang').textContent=l.toUpperCase();document.querySelectorAll('.lang-option').forEach((o,i)=>o.classList.toggle('active',['en','kn','hi'][i]===l));})();
+window.speechSynthesis&&window.speechSynthesis.addEventListener('voiceschanged',()=>{});
+</script>
+</body>
+</html>
